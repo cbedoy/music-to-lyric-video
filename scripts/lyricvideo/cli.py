@@ -24,7 +24,7 @@ def cmd_lyrics(args) -> None:
     from .lyrics import run_lyrics
 
     project = Project.load(args.project)
-    doc = run_lyrics(project, Engine(args.model), args.lyrics, args.language)
+    doc = run_lyrics(project, Engine(args.model), args.lyrics, args.language, args.detect)
     words = sum(len(line["words"]) for line in doc["lines"])
     print(f"{len(doc['lines'])} líneas, {words} palabras, idioma {doc['language']}: {project.lyrics_txt}")
 
@@ -33,6 +33,10 @@ def _load_doc(project: Project) -> dict:
     if not project.lyrics_json.exists():
         raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
     return json.loads(project.lyrics_json.read_text(encoding="utf-8"))
+
+
+def _clock(seconds: float) -> str:
+    return f"{int(seconds // 60)}:{seconds % 60:04.1f}"
 
 
 def cmd_check(args) -> None:
@@ -47,15 +51,16 @@ def cmd_check(args) -> None:
     (project.root / "report.json").write_text(report, encoding="utf-8")
     page = write_review(project, doc, issues)
     texts = {line["id"]: line for line in doc["lines"]}
-    lines = list(dict.fromkeys(i["line"] for i in issues))
+    lines = list(dict.fromkeys(i["line"] for i in issues if i["line"]))
     print(f"{len(lines)} de {len(doc['lines'])} líneas con dudas")
     for line_id in lines:
         mine = [i for i in issues if i["line"] == line_id]
         whole = [i["message"] for i in mine if i["word"] is None]
-        start = texts[line_id]["start"]
-        print(f"  {int(start // 60)}:{start % 60:04.1f}  {texts[line_id]['text']}")
+        print(f"  {_clock(texts[line_id]['start'])}  {texts[line_id]['text']}")
         for message in whole or dict.fromkeys(i["message"] for i in mine):
             print(f"          {message}")
+    for gap in (i for i in issues if i["code"] == "missing_lyrics"):
+        print(f"  {_clock(gap['start'])}-{_clock(gap['end'])}  {gap['message']}")
     print(f"Revisar: {page}")
 
 
@@ -88,6 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = commands.add_parser("lyrics", help="detecta o alinea la letra")
     p.add_argument("project", type=Path)
     p.add_argument("--lyrics", type=Path, help="letra en texto; si falta, se detecta")
+    p.add_argument("--detect", action="store_true", help="vuelve a detectar la letra; guarda copia de la actual")
     p.add_argument("--language", help="es, en...; si falta, se detecta")
     p.add_argument("--model", default="large-v3-turbo")
     p.set_defaults(run=cmd_lyrics)

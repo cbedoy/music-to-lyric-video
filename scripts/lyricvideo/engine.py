@@ -6,6 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .coverage import fill_gaps
 from .loudness import SILENCE_DB, Loudness
 from .project import UserError
 from .text import Line, normalize
@@ -40,6 +41,19 @@ def split_words(words: list[Timed], limit: int = MAX_LINE_WORDS) -> list[list[Ti
     # Nunca deja una sola palabra suelta en un extremo.
     cut = max(range(2, len(words) - 1), key=lambda i: words[i].start - words[i - 1].end)
     return split_words(words[:cut], limit) + split_words(words[cut:], limit)
+
+
+def join_short(parts: list[list[Timed]]) -> list[list[Timed]]:
+    """Une al verso siguiente las líneas de un par de palabras que no daría tiempo de leer."""
+    result: list[list[Timed]] = []
+    for part in parts:
+        last = result[-1] if result else None
+        if last and len(last) <= 4 and last[-1].end - last[0].start < 1.0 \
+                and part[0].start - last[-1].end < 0.6 and len(last) + len(part) <= MAX_LINE_WORDS:
+            result[-1] = last + part
+        else:
+            result.append(part)
+    return result
 
 
 class Engine:
@@ -83,19 +97,30 @@ class Engine:
         _, scores = self.whisper.detect_language(mel)
         return max(scores, key=scores.get)
 
-    def transcribe(self, vocals: Path, language: str | None) -> tuple[str, list[Line], list[Timed]]:
-        language = language or self._language(vocals)
-        result = self.whisper.transcribe(str(vocals), language=language, condition_on_previous_text=False, verbose=None)
-        level = Loudness(vocals)
-        lines, timed = [], []
+    def _hear(self, audio, language: str, level: Loudness, offset: float = 0.0) -> list[list[Timed]]:
+        result = self.whisper.transcribe(audio, language=language, condition_on_previous_text=False, verbose=None)
+        parts = []
         for segment in result.segments:
-            words = [_timed(w) for w in segment.words]
+            words = [_timed(w, offset) for w in segment.words]
             # Whisper inventa frases en los silencios.
             words = [w for w in words if normalize(w.text) and level(w.start, w.end) >= SILENCE_DB]
-            for part in split_words(words) if words else []:
-                lines.append(Line(" ".join(w.text for w in part)))
-                timed.extend(part)
-        return language, lines, timed
+            parts.extend(split_words(words) if words else [])
+        return parts
+
+    def transcribe(self, vocals: Path, language: str | None) -> tuple[str, list[Line], list[Timed]]:
+        import whisper
+
+        language = language or self._language(vocals)
+        audio, level = whisper.load_audio(str(vocals)), Loudness(vocals)
+
+        def listen(start: float, end: float) -> list[list[Timed]]:
+            start = max(0.0, start - 0.5)
+            return self._hear(audio[int(start * 16000):int((end + 0.5) * 16000)], language, level, start)
+
+        # A veces Whisper se salta versos enteros: se vuelve a oír donde hay voz sin letra.
+        parts = join_short(fill_gaps(self._hear(audio, language, level), level, len(audio) / 16000, listen))
+        lines = [Line(" ".join(w.text for w in part)) for part in parts]
+        return language, lines, [w for part in parts for w in part]
 
     def align(self, vocals: Path, lines: list[Line], language: str | None) -> tuple[str, list[Timed]]:
         language = language or self._language(vocals)
@@ -106,5 +131,5 @@ class Engine:
         return language, [_timed(w) for segment in result.segments for w in segment.words]
 
 
-def _timed(word) -> Timed:
-    return Timed(word.word.strip(), float(word.start), float(word.end), float(word.probability or 0))
+def _timed(word, offset: float = 0.0) -> Timed:
+    return Timed(word.word.strip(), float(word.start) + offset, float(word.end) + offset, float(word.probability or 0))

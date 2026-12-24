@@ -37,9 +37,21 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const song = $('song'), clip = $('clip');
 song.src = D.song; clip.src = D.vocals;
 
+const playFrom = t => { clip.pause(); song.currentTime = Math.max(0, t - 1); song.play(); };
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const gaps = D.issues.filter(i => i.code === 'missing_lyrics');
+const showGaps = before => {
+  while (gaps.length && gaps[0].start < before) {
+    const g = gaps.shift();
+    const play = el('button', { textContent: '▶', onclick: () => playFrom(g.start) });
+    play.setAttribute('aria-label', 'Oír el tramo sin letra');
+    $('lyrics').append(el('div', { className: 'line' }, play, el('span', { className: 'note', textContent: `${clock(g.start)} a ${clock(g.end)}: ${g.message}` })));
+  }
+};
 const spans = [];
 let section;
 for (const line of D.lines) {
+  showGaps(line.start);
   if (line.section !== section) {
     section = line.section;
     $('lyrics').append(el('h3', { textContent: D.sections.find(s => s.id === section).label }));
@@ -54,10 +66,12 @@ for (const line of D.lines) {
   const whole = mine.find(i => !i.word);
   const notes = whole ? [whole.message] : [...new Set(mine.map(i => i.message))];
   for (const n of notes) text.append(el('span', { className: 'note', textContent: n }));
-  const play = el('button', { textContent: '▶', onclick: () => { clip.pause(); song.currentTime = Math.max(0, line.start - 1); song.play(); } });
+  const play = el('button', { textContent: '▶', onclick: () => playFrom(line.start) });
   play.setAttribute('aria-label', 'Oír: ' + line.text);
   $('lyrics').append(el('div', { className: 'line' }, play, text));
 }
+
+showGaps(Infinity);
 
 const marks = {};
 let current;

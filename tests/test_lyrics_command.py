@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from lyricvideo.engine import split_words
+from lyricvideo.engine import join_short, split_words
 from lyricvideo.ingest import ingest
 from lyricvideo.lyrics import run_lyrics
 from lyricvideo.project import Project, UserError
@@ -139,3 +139,30 @@ def test_long_segments_split_at_the_longest_pause():
 def test_short_segments_stay_whole():
     words = [Timed(str(i), i, i + .5, 1) for i in range(8)]
     assert split_words(words) == [words]
+
+
+def test_detect_again_replaces_lyrics_and_keeps_a_copy(project, fake):
+    run_lyrics(project, fake, None, None)
+    project.lyrics_txt.write_text("mis correcciones")
+    fake.heard = "hola mundo entero"
+    doc = run_lyrics(project, fake, None, None, detect=True)
+    assert fake.counts == (1, 2, 0)
+    assert doc["lines"][0]["text"] == "hola mundo entero"
+    assert (project.root / "lyrics.anterior.txt").read_text() == "mis correcciones"
+
+
+def run_of(start, n, step=.2):
+    return [Timed("p", start + i * step, start + (i + 1) * step, 1) for i in range(n)]
+
+
+def test_flashes_of_two_words_join_the_next_line():
+    parts = [run_of(1, 2), run_of(1.4, 2), run_of(1.8, 4)]
+    assert [len(p) for p in join_short(parts)] == [8]
+
+
+def test_short_line_followed_by_a_pause_stays_alone():
+    assert [len(p) for p in join_short([run_of(1, 2), run_of(3, 4)])] == [2, 4]
+
+
+def test_joining_never_exceeds_the_line_limit():
+    assert [len(p) for p in join_short([run_of(1, 2), run_of(1.4, 8)])] == [2, 8]

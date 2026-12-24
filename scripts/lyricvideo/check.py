@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from statistics import median
 
+from .coverage import voiced_gaps
 from .loudness import SILENCE_DB
 from .project import UserError
 
@@ -41,6 +42,10 @@ def find_issues(doc: dict, vocal_db: Callable[[float, float], float]) -> list[di
                 all(w["confidence"] == 0 for w in line["words"]):
             issues.append({"line": line["id"], "word": None, "code": "unmatched_line",
                            "message": "La línea no coincide con lo que se oye"})
+    words = [(w["start"], w["end"]) for line in doc["lines"] for w in line["words"]]
+    for start, end in voiced_gaps(words, vocal_db, doc["duration"]):
+        issues.append({"line": None, "word": None, "code": "missing_lyrics", "start": start, "end": end,
+                       "message": "Se oye voz, pero no hay letra"})
     return issues
 
 

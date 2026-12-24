@@ -40,9 +40,12 @@ def _use_file(project: Project, lyrics_file: Path) -> None:
     project.save()
 
 
-def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str | None) -> dict:
+def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str | None,
+               detect: bool = False) -> dict:
     if lyrics_file:
         _use_file(project, lyrics_file)
+    elif detect and project.lyrics_txt.exists():
+        project.lyrics_txt.replace(project.root / "lyrics.anterior.txt")
     language = language or project.data.get("language")
     duration = project.data["duration"]
 
