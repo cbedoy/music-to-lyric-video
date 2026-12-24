@@ -1,5 +1,6 @@
 """Comandos de lyric-video."""
 import argparse
+import json
 import os
 import sys
 import warnings
@@ -28,6 +29,46 @@ def cmd_lyrics(args) -> None:
     print(f"{len(doc['lines'])} líneas, {words} palabras, idioma {doc['language']}: {project.lyrics_txt}")
 
 
+def _load_doc(project: Project) -> dict:
+    if not project.lyrics_json.exists():
+        raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
+    return json.loads(project.lyrics_json.read_text(encoding="utf-8"))
+
+
+def cmd_check(args) -> None:
+    from .check import find_issues
+    from .loudness import Loudness
+    from .review import write_review
+
+    project = Project.load(args.project)
+    doc = _load_doc(project)
+    issues = find_issues(doc, Loudness(project.vocals))
+    report = json.dumps(issues, ensure_ascii=False, indent=1)
+    (project.root / "report.json").write_text(report, encoding="utf-8")
+    page = write_review(project, doc, issues)
+    texts = {line["id"]: line for line in doc["lines"]}
+    lines = list(dict.fromkeys(i["line"] for i in issues))
+    print(f"{len(lines)} de {len(doc['lines'])} líneas con dudas")
+    for line_id in lines:
+        mine = [i for i in issues if i["line"] == line_id]
+        whole = [i["message"] for i in mine if i["word"] is None]
+        start = texts[line_id]["start"]
+        print(f"  {int(start // 60)}:{start % 60:04.1f}  {texts[line_id]['text']}")
+        for message in whole or dict.fromkeys(i["message"] for i in mine):
+            print(f"          {message}")
+    print(f"Revisar: {page}")
+
+
+def cmd_measure(args) -> None:
+    from .check import load_marks, measure
+
+    result = measure(_load_doc(Project.load(args.project)), load_marks(args.marks))
+    print(f"{result['within_150ms']:.0%} de {result['count']} palabras a menos de 150 ms (meta: 90%); "
+          f"mediana {result['median_ms']:.0f} ms")
+    for item in result["worst"]:
+        print(f"  {item['error_ms']:+5d} ms  {item['text']}  ({item['word']})")
+
+
 def cmd_download_models(args) -> None:
     from . import engine
 
@@ -50,6 +91,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--language", help="es, en...; si falta, se detecta")
     p.add_argument("--model", default="large-v3-turbo")
     p.set_defaults(run=cmd_lyrics)
+
+    p = commands.add_parser("check", help="señala líneas dudosas y crea review.html")
+    p.add_argument("project", type=Path)
+    p.set_defaults(run=cmd_check)
+
+    p = commands.add_parser("measure", help="mide la sincronía con marks.csv")
+    p.add_argument("project", type=Path)
+    p.add_argument("marks", type=Path)
+    p.set_defaults(run=cmd_measure)
 
     p = commands.add_parser("download-models")
     p.add_argument("model", nargs="?", default="large-v3-turbo")
