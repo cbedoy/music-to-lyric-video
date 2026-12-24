@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Punto de entrada de la skill lyric-video.
+set -euo pipefail
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+	link="$(readlink "$SELF")"
+	case "$link" in
+	/*) SELF="$link" ;;
+	*) SELF="$(dirname "$SELF")/$link" ;;
+	esac
+done
+SKILL="$(cd "$(dirname "$SELF")/.." && pwd -P)"
+
+CACHE="${LYRIC_VIDEO_CACHE:-$HOME/.cache/lyric-video}"
+NODE_BIN="${LYRIC_VIDEO_NODE_BIN:-/opt/homebrew/opt/node@22/bin}"
+HYPERFRAMES="hyperframes@0.10.69"
+export UV_PROJECT_ENVIRONMENT="$CACHE/venv"
+export TORCH_HOME="$CACHE/torch"
+export LYRIC_VIDEO_MODELS="$CACHE/whisper"
+export PYTHONPATH="$SKILL/scripts"
+export PYTHONDONTWRITEBYTECODE=1
+
+setup() {
+	local yes="${1:-}" missing=0 pending=0
+	need() { # nombre, cómo instalarlo
+		if command -v "$1" >/dev/null 2>&1; then
+			echo "listo    $1"
+		else
+			echo "falta    $1  ->  $2"
+			missing=1
+		fi
+	}
+	need uv "brew install uv"
+	need ffmpeg "brew install ffmpeg"
+	need ffprobe "brew install ffmpeg"
+	need yt-dlp "brew install yt-dlp (solo para links de YouTube)"
+	if [ -x "$NODE_BIN/node" ]; then
+		echo "listo    node $("$NODE_BIN/node" -v)"
+	else
+		echo "falta    node 22  ->  brew install node@22"
+		missing=1
+	fi
+	pend() { # ruta que existe si ya está, descripción
+		if [ -e "$1" ]; then
+			echo "listo    $2"
+		else
+			echo "descarga $2"
+			pending=1
+		fi
+	}
+	pend "$CACHE/venv/.lyric-video-ready" "librerías de Python (PyTorch, Demucs, stable-ts)"
+	pend "$TORCH_HOME/.lyric-video-ready" "modelo htdemucs para separar la voz, ~80 MB"
+	pend "$LYRIC_VIDEO_MODELS/large-v3-turbo.pt" "modelo Whisper large-v3-turbo, ~1.6 GB"
+	echo "Destino: $CACHE"
+	echo "Espacio libre: $(df -h "$HOME" | awk 'NR==2 {print $4}')"
+
+	[ "$missing" = 0 ] || return 1
+	[ "$pending" = 1 ] || return 0
+	if [ "$yes" != "--yes" ]; then
+		echo "Nada descargado. Para instalar: lyric-video setup --yes"
+		return 0
+	fi
+	uv sync --project "$SKILL"
+	touch "$CACHE/venv/.lyric-video-ready"
+	uv run --project "$SKILL" python -m lyricvideo.cli download-models
+	touch "$TORCH_HOME/.lyric-video-ready"
+	echo "Instalación completa."
+}
+
+case "${1:-}" in
+setup)
+	shift
+	setup "$@"
+	;;
+hf)
+	shift
+	PATH="$NODE_BIN:$PATH" exec npx --yes "$HYPERFRAMES" "$@"
+	;;
+test)
+	shift
+	cd "$SKILL"
+	exec uv run --project "$SKILL" pytest -p no:cacheprovider "$@"
+	;;
+*)
+	if [ ! -e "$CACHE/venv/.lyric-video-ready" ]; then
+		echo "Falta instalar la skill. Corre: lyric-video setup" >&2
+		exit 2
+	fi
+	exec uv run --project "$SKILL" python -m lyricvideo.cli "$@"
+	;;
+esac

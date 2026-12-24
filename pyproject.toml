@@ -1,0 +1,22 @@
+[project]
+name = "lyric-video"
+version = "0.1.0"
+description = "Prepara canciones para lyric videos: letra, tiempos por palabra y capa de karaoke"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "demucs>=4.1",
+  "numpy",
+  "soundfile",
+  "stable-ts>=2.19.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests"]
