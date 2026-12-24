@@ -16,7 +16,7 @@ CACHE="${LYRIC_VIDEO_CACHE:-$HOME/.cache/lyric-video}"
 NODE_BIN="${LYRIC_VIDEO_NODE_BIN:-/opt/homebrew/opt/node@22/bin}"
 HYPERFRAMES="hyperframes@0.10.69"
 export UV_PROJECT_ENVIRONMENT="$CACHE/venv"
-export TORCH_HOME="$CACHE/torch"
+DEMUCS="${HF_HOME:-$HOME/.cache/huggingface}/hub/models--adefossez--HTDemucs"
 export LYRIC_VIDEO_MODELS="$CACHE/whisper"
 export PYTHONPATH="$SKILL/scripts"
 export PYTHONDONTWRITEBYTECODE=1
@@ -50,9 +50,9 @@ setup() {
 		fi
 	}
 	pend "$CACHE/venv/.lyric-video-ready" "librerías de Python (PyTorch, Demucs, stable-ts)"
-	pend "$TORCH_HOME/.lyric-video-ready" "modelo htdemucs para separar la voz, ~80 MB"
+	pend "$DEMUCS" "modelo htdemucs para separar la voz, ~80 MB"
 	pend "$LYRIC_VIDEO_MODELS/large-v3-turbo.pt" "modelo Whisper large-v3-turbo, ~1.6 GB"
-	echo "Destino: $CACHE"
+	echo "Destino: $CACHE (htdemucs, en el caché de Hugging Face)"
 	echo "Espacio libre: $(df -h "$HOME" | awk 'NR==2 {print $4}')"
 
 	[ "$missing" = 0 ] || return 1
@@ -64,7 +64,6 @@ setup() {
 	uv sync --project "$SKILL"
 	touch "$CACHE/venv/.lyric-video-ready"
 	uv run --project "$SKILL" python -m lyricvideo.cli download-models
-	touch "$TORCH_HOME/.lyric-video-ready"
 	echo "Instalación completa."
 }
 
