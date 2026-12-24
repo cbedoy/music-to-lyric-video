@@ -74,6 +74,18 @@ def cmd_measure(args) -> None:
         print(f"  {item['error_ms']:+5d} ms  {item['text']}  ({item['word']})")
 
 
+def cmd_video(args) -> None:
+    from .video import create_video
+
+    print(create_video(Project.load(args.project), args.vertical))
+
+
+def cmd_captions(args) -> None:
+    from .captions import write_captions
+
+    print(write_captions(Project.load(args.project), args.vertical))
+
+
 def cmd_download_models(args) -> None:
     from . import engine
 
@@ -106,6 +118,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("project", type=Path)
     p.add_argument("marks", type=Path)
     p.set_defaults(run=cmd_measure)
+
+    for name, run, text in (("video", cmd_video, "crea el proyecto de video con la letra"),
+                            ("captions", cmd_captions, "reescribe solo la capa de letra")):
+        p = commands.add_parser(name, help=text)
+        p.add_argument("project", type=Path)
+        p.add_argument("--vertical", action="store_true", help="1080x1920")
+        p.set_defaults(run=run)
 
     p = commands.add_parser("download-models")
     p.add_argument("model", nargs="?", default="large-v3-turbo")

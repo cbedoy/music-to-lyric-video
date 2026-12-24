@@ -81,3 +81,28 @@ def _sections(lines: list[Line], out_lines: list[dict]) -> list[dict]:
         sections[-1]["end"] = out["end"]
         out["section"] = sections[-1]["id"]
     return sections
+
+
+def realign(lines: list[Line], heard: list[Timed], duration: float, align_clip) -> list[Timed]:
+    """Conserva los tiempos de lo que se oyó igual y alinea el resto entre sus vecinos.
+
+    Alinear la canción entera de una vez puede atorarse y arrastrar todo lo que sigue.
+    """
+    rough = assign(lines, heard, "", duration, "")["lines"]
+    good = [all(w["confidence"] > 0 for w in line["words"]) for line in rough]
+    timed: list[Timed] = []
+    n = 0
+    while n < len(lines):
+        if good[n]:
+            timed.extend(Timed(w["text"], w["start"], w["end"], w["confidence"]) for w in rough[n]["words"])
+            n += 1
+            continue
+        last = n
+        while last < len(lines) and not good[last]:
+            last += 1
+        start = rough[n - 1]["end"] if n else 0
+        end = rough[last]["start"] if last < len(lines) else duration
+        if end - start >= 0.3:
+            timed.extend(align_clip(lines[n:last], start, end))
+        n = last
+    return timed

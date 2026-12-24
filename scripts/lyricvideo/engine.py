@@ -1,19 +1,22 @@
 """Modelos de audio. Es el único módulo que importa torch, y lo hace al usarse."""
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import astuple
 from pathlib import Path
 
 from .coverage import fill_gaps
 from .loudness import SILENCE_DB, Loudness
 from .project import UserError
 from .text import Line, normalize
-from .timing import Timed
+from .timing import Timed, realign
 
 DEFAULT_MODEL = "large-v3-turbo"
 MAX_LINE_WORDS = 8
+RATE = 16000
 
 
 def models_dir() -> Path:
@@ -107,28 +110,50 @@ class Engine:
             parts.extend(split_words(words) if words else [])
         return parts
 
-    def transcribe(self, vocals: Path, language: str | None) -> tuple[str, list[Line], list[Timed]]:
-        import whisper
+    def _heard(self, vocals: Path, language: str | None) -> tuple[str, list[list[Timed]]]:
+        """Lo que se oye en la canción. Se guarda: corregir la letra no obliga a oírla otra vez."""
+        saved = vocals.with_name(f"heard.{self.model}.{language or 'auto'}.json")
+        if saved.exists():
+            data = json.loads(saved.read_text(encoding="utf-8"))
+            return data["language"], [[Timed(*w) for w in part] for part in data["parts"]]
 
-        language = language or self._language(vocals)
-        audio, level = whisper.load_audio(str(vocals)), Loudness(vocals)
+        found = language or self._language(vocals)
+        audio, level = self._audio(vocals), Loudness(vocals)
 
         def listen(start: float, end: float) -> list[list[Timed]]:
             start = max(0.0, start - 0.5)
-            return self._hear(audio[int(start * 16000):int((end + 0.5) * 16000)], language, level, start)
+            return self._hear(audio[int(start * RATE):int((end + 0.5) * RATE)], found, level, start)
 
         # A veces Whisper se salta versos enteros: se vuelve a oír donde hay voz sin letra.
-        parts = join_short(fill_gaps(self._hear(audio, language, level), level, len(audio) / 16000, listen))
+        parts = join_short(fill_gaps(self._hear(audio, found, level), level, len(audio) / RATE, listen))
+        data = json.dumps({"language": found, "parts": [[astuple(w) for w in part] for part in parts]}, ensure_ascii=False)
+        for name in {saved.name, f"heard.{self.model}.{found}.json"}:
+            vocals.with_name(name).write_text(data, encoding="utf-8")
+        return found, parts
+
+    def transcribe(self, vocals: Path, language: str | None) -> tuple[str, list[Line], list[Timed]]:
+        language, parts = self._heard(vocals, language)
         lines = [Line(" ".join(w.text for w in part)) for part in parts]
         return language, lines, [w for part in parts for w in part]
 
     def align(self, vocals: Path, lines: list[Line], language: str | None) -> tuple[str, list[Timed]]:
-        language = language or self._language(vocals)
-        text = "\n".join(" ".join(word for word, _ in line.words) for line in lines)
-        result = self.whisper.align(str(vocals), text, language=language, original_split=True, verbose=None)
-        if result is None:
-            return language, []
-        return language, [_timed(w) for segment in result.segments for w in segment.words]
+        language, parts = self._heard(vocals, language)
+        audio = self._audio(vocals)
+
+        def align_clip(some: list[Line], start: float, end: float) -> list[Timed]:
+            text = "\n".join(" ".join(word for word, _ in line.words) for line in some)
+            clip = audio[int(start * RATE):int(end * RATE)]
+            result = self.whisper.align(clip, text, language=language, original_split=True, verbose=None)
+            return [_timed(w, start) for s in result.segments for w in s.words] if result else []
+
+        heard = [w for part in parts for w in part]
+        return language, realign(lines, heard, len(audio) / RATE, align_clip)
+
+    @staticmethod
+    def _audio(vocals: Path):
+        import whisper
+
+        return whisper.load_audio(str(vocals))
 
 
 def _timed(word, offset: float = 0.0) -> Timed:
