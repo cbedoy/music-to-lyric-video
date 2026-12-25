@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .captions import DEFAULT_STYLE, STYLE_FILE, video_folder, write_captions
 from .project import Project, UserError
+from .signature import write_signature
 
 COMMAND = Path(__file__).resolve().parents[1] / "lyric-video"
 
@@ -63,4 +64,5 @@ def create_video(project: Project, vertical: bool, run=subprocess.run) -> Path:
             ), encoding="utf-8")
             made.rename(folder)
     write_captions(project, vertical)
+    write_signature(project, folder, (1080, 1920) if vertical else (1920, 1080))
     return folder

@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -24,7 +25,23 @@ def cmd_lyrics(args) -> None:
     from .lyrics import run_lyrics
 
     project = Project.load(args.project)
-    doc = run_lyrics(project, Engine(args.model), args.lyrics, args.language, args.detect)
+    from .reference import guess_song, search
+
+    def lookup(data):
+        artist, track = guess_song(data["title"])
+        return search(args.artist or artist, args.track or track)
+
+    doc = run_lyrics(project, Engine(args.model), args.lyrics, args.language, args.detect,
+                     None if args.offline else lookup)
+    found = _reference(project)
+    if doc["source"] == "reference" and found:
+        when = "con tiempos por frase" if found["timed"] else "sin tiempos útiles"
+        print(f"Letra publicada: {found['artist']} - {found['track']} ({found['source']}), "
+              f"{found['similarity']:.0%} igual a lo oído, {when}")
+        for d in found["differences"]:
+            print(f"  {_clock(d['at'])}  se oyó «{d['heard']}», publicada «{d['reference']}»")
+    elif doc["source"] == "detected":
+        print("Sin letra publicada: `check` hará una segunda escucha para encontrar palabras dudosas")
     words = sum(len(line["words"]) for line in doc["lines"])
     print(f"{len(doc['lines'])} líneas, {words} palabras, idioma {doc['language']}: {project.lyrics_txt}")
 
@@ -33,6 +50,11 @@ def _load_doc(project: Project) -> dict:
     if not project.lyrics_json.exists():
         raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
     return json.loads(project.lyrics_json.read_text(encoding="utf-8"))
+
+
+def _reference(project: Project) -> dict | None:
+    path = project.root / "reference.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def _clock(seconds: float) -> str:
@@ -46,7 +68,16 @@ def cmd_check(args) -> None:
 
     project = Project.load(args.project)
     doc = _load_doc(project)
-    issues = find_issues(doc, Loudness(project.vocals))
+    reference = second = None
+    if doc["source"] == "reference":
+        reference = _reference(project)
+    elif doc["source"] == "detected":
+        os.environ.setdefault("TQDM_DISABLE", "1")
+        warnings.filterwarnings("ignore")
+        from .engine import Engine
+
+        second = Engine().second_listen(project.song, project.vocals, doc["language"])
+    issues = find_issues(doc, Loudness(project.vocals), reference, second)
     report = json.dumps(issues, ensure_ascii=False, indent=1)
     (project.root / "report.json").write_text(report, encoding="utf-8")
     page = write_review(project, doc, issues)
@@ -74,16 +105,46 @@ def cmd_measure(args) -> None:
         print(f"  {item['error_ms']:+5d} ms  {item['text']}  ({item['word']})")
 
 
+def cmd_approve(args) -> None:
+    from .approval import approve
+
+    approve(Project.load(args.project))
+    print("Letra aprobada")
+
+
 def cmd_video(args) -> None:
+    from .approval import require_approved
     from .video import create_video
 
-    print(create_video(Project.load(args.project), args.vertical))
+    project = Project.load(args.project)
+    require_approved(project)
+    print(create_video(project, args.vertical))
+
+
+def cmd_art(args) -> None:
+    script = Project.load(args.project).root / ("video-vertical" if args.vertical else "video") / "arte/build.py"
+    if not script.is_file():
+        raise UserError(f"Falta {script}. Ver references/art.md")
+    if subprocess.run([sys.executable, str(script)]).returncode != 0:
+        raise UserError(f"Falló {script}")
+
+
+def cmd_export(args) -> None:
+    from .approval import require_approved
+    from .signature import export
+
+    project = Project.load(args.project)
+    require_approved(project)
+    print(export(project, args.vertical))
 
 
 def cmd_captions(args) -> None:
+    from .approval import require_approved
     from .captions import write_captions
 
-    print(write_captions(Project.load(args.project), args.vertical))
+    project = Project.load(args.project)
+    require_approved(project)
+    print(write_captions(project, args.vertical))
 
 
 def cmd_download_models(args) -> None:
@@ -108,6 +169,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--detect", action="store_true", help="vuelve a detectar la letra; guarda copia de la actual")
     p.add_argument("--language", help="es, en...; si falta, se detecta")
     p.add_argument("--model", default="large-v3-turbo")
+    p.add_argument("--artist", help="para buscar la letra publicada, si el título del archivo no ayuda")
+    p.add_argument("--track", help="título exacto de la canción")
+    p.add_argument("--offline", action="store_true", help="no buscar la letra en internet")
     p.set_defaults(run=cmd_lyrics)
 
     p = commands.add_parser("check", help="señala líneas dudosas y crea review.html")
@@ -119,7 +183,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("marks", type=Path)
     p.set_defaults(run=cmd_measure)
 
-    for name, run, text in (("video", cmd_video, "crea el proyecto de video con la letra"),
+    p = commands.add_parser("approve", help="la persona ya revisó la letra")
+    p.add_argument("project", type=Path)
+    p.set_defaults(run=cmd_approve)
+
+    for name, run, text in (("video", cmd_video, "crea el proyecto de video con la letra y la firma"),
+                            ("art", cmd_art, "genera las escenas con arte/build.py"),
+                            ("export", cmd_export, "exporta el MP4 con los datos del autor"),
                             ("captions", cmd_captions, "reescribe solo la capa de letra")):
         p = commands.add_parser(name, help=text)
         p.add_argument("project", type=Path)

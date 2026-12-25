@@ -1,9 +1,11 @@
 """Paso `lyrics`: separa la voz, detecta o alinea la letra y guarda los tiempos."""
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from .project import Project, UserError
+from .reference import choose, differences, retime
 from .text import format_lyrics, parse_lyrics
 from .timing import assign
 
@@ -40,8 +42,33 @@ def _use_file(project: Project, lyrics_file: Path) -> None:
     project.save()
 
 
+def _published(project: Project, heard: list, lookup) -> dict | None:
+    path = project.root / "reference.json"
+    path.unlink(missing_ok=True)
+    if lookup is None:
+        return None
+    try:
+        found = choose(lookup(project.data), heard, project.data["duration"])
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"Aviso: no pude buscar la letra en internet ({error}); sigo con la detectada.", file=sys.stderr)
+        return None
+    if found:
+        found["differences"] = differences(heard, found["lines"])
+        path.write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding="utf-8")
+    return found
+
+
+def _place(project: Project, engine, doc: dict) -> None:
+    path = project.root / "reference.json"
+    if doc["source"] == "reference" and path.exists():
+        retime(doc, json.loads(path.read_text(encoding="utf-8")),
+               lambda text, start, end: engine.align_window(project.vocals, text, start, end, doc["language"]),
+               lambda start, end: engine.onset(project.vocals, start, end))
+
+
 def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str | None,
-               detect: bool = False) -> dict:
+               detect: bool = False, lookup=None) -> dict:
+    """`lookup(datos del proyecto)` busca la letra publicada; solo se usa si la letra se está detectando."""
     if lyrics_file:
         _use_file(project, lyrics_file)
     elif detect and project.lyrics_txt.exists():
@@ -59,6 +86,7 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
         language, timed = engine.align(project.vocals, lines, language)
         source = project.data.get("lyrics_source", "provided")
         doc = assign(lines, timed, language, duration, source)
+        _place(project, engine, doc)
     else:
         _separate(project, engine)
         language, lines, timed = engine.transcribe(project.vocals, language)
@@ -68,6 +96,14 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
         source = "detected"
         doc = assign(lines, timed, language, duration, source)
         text = format_lyrics(doc)
+        reference = _published(project, timed, lookup)
+        if reference:
+            (project.root / "lyrics.anterior.txt").write_text(text, encoding="utf-8")
+            text = "\n".join(line["text"] for line in reference["lines"]) + "\n"
+            source = "reference"
+            language, timed = engine.align(project.vocals, parse_lyrics(text), language)
+            doc = assign(parse_lyrics(text), timed, language, duration, source)
+            _place(project, engine, doc)
         project.lyrics_txt.write_text(text, encoding="utf-8")
 
     project.lyrics_json.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

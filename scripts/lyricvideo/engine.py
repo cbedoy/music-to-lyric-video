@@ -8,7 +8,7 @@ import tempfile
 from dataclasses import astuple
 from pathlib import Path
 
-from .coverage import fill_gaps
+from .coverage import fill_gaps, voice_start
 from .loudness import SILENCE_DB, Loudness
 from .project import UserError
 from .text import Line, normalize
@@ -131,6 +131,19 @@ class Engine:
             vocals.with_name(name).write_text(data, encoding="utf-8")
         return found, parts
 
+    def second_listen(self, song: Path, vocals: Path, language: str) -> list[Timed]:
+        """Otra escucha, ahora de la mezcla completa y con búsqueda más amplia, para delatar palabras dudosas."""
+        saved = vocals.with_name(f"second.{self.model}.{language}.json")
+        if saved.exists():
+            return [Timed(*w) for w in json.loads(saved.read_text(encoding="utf-8"))]
+        level = Loudness(vocals)
+        result = self.whisper.transcribe(self._audio(song), language=language, beam_size=5,
+                                         condition_on_previous_text=False, verbose=None)
+        words = [_timed(w) for s in result.segments for w in s.words]
+        words = [w for w in words if normalize(w.text) and level(w.start, w.end) >= SILENCE_DB]
+        saved.write_text(json.dumps([astuple(w) for w in words], ensure_ascii=False), encoding="utf-8")
+        return words
+
     def transcribe(self, vocals: Path, language: str | None) -> tuple[str, list[Line], list[Timed]]:
         language, parts = self._heard(vocals, language)
         lines = [Line(" ".join(w.text for w in part)) for part in parts]
@@ -148,6 +161,16 @@ class Engine:
 
         heard = [w for part in parts for w in part]
         return language, realign(lines, heard, len(audio) / RATE, align_clip)
+
+    def align_window(self, vocals: Path, text: str, start: float, end: float, language: str) -> list[Timed]:
+        start = self.onset(vocals, start, end) or start
+        clip = self._audio(vocals)[int(start * RATE):int(end * RATE)]
+        result = self.whisper.align(clip, text, language=language, original_split=True, verbose=None)
+        return [_timed(w, start) for s in result.segments for w in s.words] if result else []
+
+    @staticmethod
+    def onset(vocals: Path, start: float, end: float) -> float | None:
+        return voice_start(Loudness(vocals), start, end)
 
     @staticmethod
     def _audio(vocals: Path):

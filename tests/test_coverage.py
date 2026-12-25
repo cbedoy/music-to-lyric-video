@@ -1,3 +1,5 @@
+import pytest
+
 from lyricvideo.coverage import fill_gaps, voiced_gaps
 from lyricvideo.timing import Timed
 
@@ -61,3 +63,12 @@ def test_incomplete_line_after_a_short_pause_is_heard_again_too():
     parts = [words(19.5, 7, step=.9)]
     fill_gaps(parts, voice((11, 17.5), (19, 26)), 60, lambda s, e: asked.append((s, e)) or [])
     assert asked == [(11, 26)]
+
+
+def test_a_window_starts_where_the_voice_starts():
+    from lyricvideo.coverage import voice_start
+
+    level = lambda a, b: -20.0 if b > 76.55 else -80.0  # noqa: E731
+    assert voice_start(level, 76.0, 80.0) == pytest.approx(76.5, abs=.06)
+    assert voice_start(lambda a, b: -20.0, 5, 9) == 5
+    assert voice_start(lambda a, b: -80.0, 5, 9) is None

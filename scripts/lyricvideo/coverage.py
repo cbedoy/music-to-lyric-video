@@ -54,3 +54,9 @@ def fill_gaps(parts: list[list[Timed]], level: Level, duration: float,
             continue
         parts = sorted([p for p in parts if p not in inside] + heard, key=lambda p: p[0].start)
     return parts
+
+
+def voice_start(level: Level, start: float, end: float) -> float | None:
+    """Primer momento con voz dentro de la ventana, o None si no hay."""
+    count = int((end - start) / .05)
+    return next((start + i * .05 for i in range(count) if level(start + i * .05, start + i * .05 + .1) > VOICE_DB), None)
