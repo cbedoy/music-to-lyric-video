@@ -127,11 +127,11 @@ def bank(rng, y, amp, fill, bumps=9, **k):
 
 
 def wave(y, amp, length, fill, phase=0, **k):
-    d, x = f"M-900 {H+300} L-900 {y}", -900 + phase
-    while x < W + 900:
+    d, x = f"M-1500 {H+300} L-1500 {y}", -1500 + phase
+    while x < W + 1500:
         d += f" Q{x+length*.42:.0f} {y-amp*1.7:.0f} {x+length*.72:.0f} {y-amp*.5:.0f} Q{x+length*.78:.0f} {y+amp*.35:.0f} {x+length:.0f} {y:.0f}"
         x += length
-    return cut(d + f" L{W+900} {H+300}Z", fill, **{"dx": 0, "dy": -12, **k})
+    return cut(d + f" L{W+1500} {H+300}Z", fill, **{"dx": 0, "dy": -12, **k})
 
 
 def feather(length, fill, w=.24):

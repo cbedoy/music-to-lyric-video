@@ -33,5 +33,9 @@ Lo genera `lyric-video lyrics` y es la única fuente de tiempos del video. No se
 ```
 
 - Los tiempos están en segundos desde el inicio de la canción.
-- `source`: `provided` si la letra la dio la persona, `detected` si salió del audio (aunque después se corrigiera).
+- `source`: `reference` si el texto salió de la letra publicada (detalle en `reference.json`), `provided` si la letra la dio la persona, `detected` si salió del audio (aunque después se corrigiera).
 - `confidence`: de 0 a 1. Un 0 significa que la palabra no se encontró en el audio y su tiempo no es real.
+
+## `reference.json`: la letra publicada
+
+Lo guarda `lyric-video lyrics` cuando encuentra la canción en lrclib.net: inicio y fin de cada frase, ya ajustados a esta grabación, y `differences` con lo que se había oído distinto. `timed: false` significa que solo sirvió el texto, porque los tiempos eran de otra versión.

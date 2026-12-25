@@ -25,7 +25,7 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
     doc = json.loads(project.lyrics_json.read_text(encoding="utf-8"))
     sung = max((line["end"] for line in doc["lines"]), default=0)
     card = length - CARD if length - CARD > sung + 1.5 else None
-    small, big = round(min(width, height) * .024), round(min(width, height) * .046)
+    small, big = round(min(width, height) * .028), round(min(width, height) * .046)
     text, emojis = escape(sign["text"]), escape(sign["emojis"])
     closing = f"""
     <div id="sign-end" class="clip sign end" data-start="{card:.3f}" data-duration="{length - card:.3f}" data-track-index="71">
@@ -40,11 +40,10 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
     #root {{ position: absolute; inset: 0; font-family: 'Montserrat', sans-serif; font-weight: 700; color: #fff; }}
     .sign {{ position: absolute; inset: 0; }}
     .sign > div {{ position: absolute; display: flex; align-items: center; background: rgba(12, 14, 30, 0.72); white-space: nowrap; }}
-    .sign b {{ font-family: 'Apple Color Emoji', sans-serif; font-weight: 400; }}
+    .sign b {{ font-weight: 400; font-size: 1.45em; line-height: 1; word-spacing: -0.12em; }}
     .small > div {{ right: 2.2%; bottom: 2.6%; gap: 0.5em; padding: 0.42em 0.8em; border-radius: 2em; font-size: {small}px; }}
-    .end > div {{ left: 6%; right: 6%; bottom: 7%; margin: auto; width: fit-content; max-width: 88%; flex-direction: column;
-      gap: 0.25em; padding: 0.6em 1.1em; border-radius: 0.6em; font-size: {big}px; text-align: center; white-space: normal; }}
-    .end b {{ font-size: 1.7em; line-height: 1.1; }}
+    .end > div {{ left: 6%; right: 6%; bottom: {4 if width > height else 9}%; margin: auto; width: fit-content; max-width: 88%; flex-direction: {'row' if width > height else 'column'};
+      gap: 0.5em; padding: 0.5em 0.9em; border-radius: 0.6em; font-size: {big}px; text-align: center; white-space: normal; }}
   </style>
   <div id="root" data-composition-id="signature" data-width="{width}" data-height="{height}">
     <div id="sign" class="clip sign small" data-start="0" data-duration="{card or length:.3f}" data-track-index="70">
