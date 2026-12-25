@@ -31,8 +31,8 @@ class Scene:
 
     def anim(self, i, a, b, at, dur, ease="none", origin=None, **more):
         self.origins.setdefault(i, origin or "0 0")
-        at = max(0, at)
-        self.js.append(f'tl.fromTo("#{i}",{json.dumps(a)},{json.dumps({**b, "duration": round(dur, 3), "ease": ease, "immediateRender": at == 0 or more.pop("now", True), **more})},{round(at, 3)});')
+        at, now = max(0, at), more.pop("now", True)
+        self.js.append(f'tl.fromTo("#{i}",{json.dumps(a)},{json.dumps({**b, "duration": round(dur, 3), "ease": ease, "immediateRender": at == 0 or now, **more})},{round(at, 3)});')
 
     def to(self, i, b, at, dur, ease="none", origin=None):
         # el origen ya quedó fijo en el primer movimiento; repetirlo desplaza la figura
