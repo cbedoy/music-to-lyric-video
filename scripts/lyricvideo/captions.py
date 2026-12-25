@@ -1,9 +1,10 @@
-"""Convierte lyrics.json en la capa de karaoke de un proyecto HyperFrames."""
+"""Convierte lyrics.json en la capa de letra de un proyecto HyperFrames: cinética o karaoke."""
 import json
 import math
 from html import escape
 from pathlib import Path
 
+from .kinetic import build_kinetic
 from .project import Project, UserError
 
 LEAD_IN = 0.3
@@ -14,8 +15,13 @@ FADE = 0.18
 STYLE_FILE = "captions.style.json"
 # "sections" acepta cualquier valor de aquí por sección: {"s02": {"sung": "#ffcc00", "y": 50}}
 DEFAULT_STYLE = {
-    "font": "Montserrat", "weight": 700, "size": 84, "color": "rgba(255,255,255,0.62)", "sung": "#ffffff",
-    "shadow": "0 2px 14px rgba(0,0,0,0.6)", "align": "center", "y": 80, "uppercase": False, "sections": {},
+    "mode": "kinetic", "font": "Archivo Black", "weight": 400, "sung": "#ffffff", "sections": {},
+    # kinetic: color de palabras clave, sombra, giro de entrada, irregularidad de las letras,
+    # giro del mundo entre frases, palabras clave extra y cortes de frase (ids de lyrics.json)
+    "accent": "#ffffff", "under": "rgba(0,0,0,0.45)", "spin": 70, "cut": 2.0, "turn": True, "strong": [], "breaks": [],
+    # karaoke
+    "size": 84, "color": "rgba(255,255,255,0.62)", "shadow": "0 2px 14px rgba(0,0,0,0.6)", "align": "center",
+    "y": 80, "uppercase": False,
 }
 
 
@@ -130,6 +136,9 @@ def write_captions(project: Project, vertical: bool) -> Path:
         style = {**DEFAULT_STYLE, **json.loads((folder / STYLE_FILE).read_text(encoding="utf-8"))}
     except ValueError as error:
         raise UserError(f"{STYLE_FILE} tiene un error de formato: {error}") from error
+    modes = {"kinetic": build_kinetic, "karaoke": build_captions}
+    if style["mode"] not in modes:
+        raise UserError(f'{STYLE_FILE}: "mode" debe ser kinetic o karaoke, no {style["mode"]!r}')
     path = folder / "compositions/captions.html"
-    path.write_text(build_captions(doc, style, (1080, 1920) if vertical else (1920, 1080)), encoding="utf-8")
+    path.write_text(modes[style["mode"]](doc, style, (1080, 1920) if vertical else (1920, 1080)), encoding="utf-8")
     return path

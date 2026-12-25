@@ -25,7 +25,7 @@ INDEX = """<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{duration}" data-width="{width}" data-height="{height}">
+    <div id="root" data-composition-id="main" data-motion-blur="on" data-start="0" data-duration="{duration}" data-width="{width}" data-height="{height}">
       <!-- escenas: una por sección, en compositions/, con z-index menor que 50 -->
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{duration}" data-track-index="50" data-track-kind="captions" data-width="{width}" data-height="{height}"></div>
       <audio id="song" src="assets/{song}" data-start="0" data-duration="{duration}" data-track-index="60"></audio>
