@@ -19,6 +19,7 @@ DEFAULT_STYLE = {
     # kinetic: color de palabras clave, sombra, giro de entrada, irregularidad de las letras,
     # giro del mundo entre frases, palabras clave extra y cortes de frase (ids de lyrics.json)
     "accent": "#ffffff", "under": "rgba(0,0,0,0.45)", "spin": 70, "cut": 2.0, "turn": True, "strong": [], "breaks": [],
+    "glow": [],                     # letrero de neón: [color normal, color de palabra clave]
     "area": [0, 0, 100, 100],       # zona de la letra en % del cuadro: izquierda, arriba, derecha, abajo
     # karaoke
     "size": 84, "color": "rgba(255,255,255,0.62)", "shadow": "0 2px 14px rgba(0,0,0,0.6)", "align": "center",

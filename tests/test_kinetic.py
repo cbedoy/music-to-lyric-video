@@ -203,3 +203,7 @@ def test_a_phrase_split_only_by_length_stays_in_one_shot():
     shots = plan(doc, {}, HD)
     together = [s for s in shots if any(w["id"] == "l003w01" for w in s["words"])]
     assert any(w["id"] == "l003w12" for w in together[0]["words"])
+
+
+def test_quotes_are_not_shown_on_screen():
+    assert build_kinetic(make_doc([[("“Perdón”,", 1, 1.5, .9), ('"ya"', 1.5, 2, .9)]]), {}, HD).count("&quot;") == 0

@@ -16,7 +16,7 @@ EXIT = 0.32
 TURNS = (90, -90, 180)
 WIDTHS = {**dict.fromkeys("IÍ.,;:!¡'’|", .40), **dict.fromkeys("JLFT", .66), **dict.fromkeys("EÉSZ", .70),
           **dict.fromkeys("MW", 1.0), " ": .3}
-FONT_WIDTH = {"League Gothic": .5, "Oswald": .68, "Montserrat": .95, "EB Garamond": .88, "Playfair Display": .95}
+FONT_WIDTH = {"League Gothic": .5, "Nunito": .9, "Oswald": .68, "Montserrat": .95, "EB Garamond": .88, "Playfair Display": .95}
 
 
 def phrases(doc: dict, style: dict) -> list[list[dict]]:
@@ -46,7 +46,7 @@ def _split(words: list[dict], forced: set) -> list[list[dict]]:
 
 
 def _show(word: dict) -> str:
-    text = word["text"].strip(".,;:").upper() or word["text"]
+    text = word["text"].strip(".,;:\"“”«»").upper() or word["text"]
     return f"({text})" if word["backing"] else text
 
 
@@ -193,13 +193,18 @@ def _word_html(word: dict, look: dict) -> str:
               f'rotate="{turns}"')
     color = look["accent"] if word["strong"] else look["sung"]
     drop = size * .045
+    neon = ""
+    if look["glow"]:
+        tint = look["glow"][-1 if word["strong"] else 0]
+        neon = "".join(f'<text {common} y="{base:.1f}" fill="none" stroke="{tint}" stroke-opacity="{o}" stroke-width="{size * k:.1f}" '
+                       f'stroke-linejoin="round" aria-hidden="true" data-layout-ignore>{text}</text>' for o, k in ((.16, .26), (.3, .15), (1, .065)))
     return (f'<div class="at" style="left:{word["x"] - word["w"] / 2:.1f}px;top:{word["y"] - word["h"] / 2:.1f}px;'
             f'width:{word["w"]:.1f}px;height:{word["h"]:.1f}px;transform:rotate({word["angle"]}deg)">'
             f'<div class="word" id="k-{word["id"]}"><svg width="{word["w"]:.1f}" height="{word["h"]:.1f}" '
             f'class="{_font_class(look)}" font-size="{size:.1f}"'
             f'{" font-style=\"italic\" opacity=\".85\"" if word["backing"] else ""}>'
             f'<text {common} y="{base + drop:.1f}" dx="{drop * .7:.1f}" fill="{look["under"]}" aria-hidden="true" data-layout-ignore>{text}</text>'
-            f'<text {common} y="{base:.1f}" fill="{color}">{text}</text></svg></div></div>')
+            f'{neon}<text {common} y="{base:.1f}" fill="{color}">{text}</text></svg></div></div>')
 
 
 def build_kinetic(doc: dict, style: dict, size: tuple[int, int]) -> str:
