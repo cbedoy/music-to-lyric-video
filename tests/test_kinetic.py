@@ -175,3 +175,13 @@ def test_rows_fill_the_block_width():
 def test_font_is_declared_in_css_where_the_compiler_finds_it():
     html = build_kinetic(SONG, {**DEFAULT_STYLE, "font": "League Gothic"}, HD)
     assert "font-family: 'League Gothic'" in html.split("</style>")[0]
+
+
+def test_words_stay_inside_the_chosen_area():
+    area = [10, 5, 90, 70]                     # izquierda, arriba, derecha, abajo, en % del cuadro
+    for shot in plan(SONG, {"area": area}, HD):
+        cams = camera_path(shot, HD)
+        for word in shot["words"]:
+            cam = [c for c in cams if c["t"] <= word["start"]][-1]
+            for x, y in on_screen(word, cam, HD):
+                assert 192 <= x <= 1728 and 54 <= y <= 756, word["text"]

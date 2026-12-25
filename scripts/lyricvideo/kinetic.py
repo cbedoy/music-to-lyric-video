@@ -122,7 +122,7 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
                      "y": before["y"] + far * math.cos(math.radians(angle)), "angle": angle, "w": width, "h": height}
         else:
             frame = {"x": 0, "y": 0, "angle": 0, "w": width, "h": height}
-            shot = {"blocks": [], "words": []}
+            shot = {"blocks": [], "words": [], "area": look.get("area", [0, 0, 100, 100])}
             shots.append(shot)
         cos, sin = math.cos(math.radians(frame["angle"])), math.sin(math.radians(frame["angle"]))
         for b in block:
@@ -144,15 +144,18 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
 
 def camera_path(shot: dict, size: tuple[int, int]) -> list[dict]:
     """Paradas de la cámara: encuadra lo cantado hasta ahora, siempre derecho."""
+    x0, y0, x1, y1 = shot["area"]
+    room = ((x1 - x0) / 100 * size[0], (y1 - y0) / 100 * size[1])
+    aside = ((x0 + x1) / 200 * size[0] - size[0] / 2, (y0 + y1) / 200 * size[1] - size[1] / 2)
     stops = []
     for frame, block in zip(shot["frames"], shot["blocks"]):
         for i, word in enumerate(block):
             seen = block[:i + 1]
             left, right = min(b["lx"] - b["w"] / 2 for b in seen), max(b["lx"] + b["w"] / 2 for b in seen)
             top, bottom = min(b["ly"] - b["h"] / 2 for b in seen), max(b["ly"] + b["h"] / 2 for b in seen)
-            scale = min(.80 * size[0] / (right - left), .70 * size[1] / (bottom - top),
-                        .40 * min(size[1], size[0] * .8) / max(b["size"] for b in seen))
-            cx, cy = (left + right) / 2, (top + bottom) / 2
+            scale = min(.80 * room[0] / (right - left), .78 * room[1] / (bottom - top),
+                        .42 * min(room[1], room[0] * .8) / max(b["size"] for b in seen))
+            cx, cy = (left + right) / 2 - aside[0] / scale, (top + bottom) / 2 - aside[1] / scale
             cos, sin = math.cos(math.radians(frame["angle"])), math.sin(math.radians(frame["angle"]))
             stop = {"t": word["start"] - EARLY - .04, "x": frame["x"] + cx * cos - cy * sin,
                     "y": frame["y"] + cx * sin + cy * cos, "s": scale, "r": -frame["angle"]}
