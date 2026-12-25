@@ -86,7 +86,7 @@ def find_issues(doc: dict, vocal_db: Callable[[float, float], float], reference:
         sure = {line["id"] for line, phrase in pairs(doc, reference) if abs(line["start"] - phrase["start"]) <= PHRASE_OFF}
         empty = {w["id"] for line in doc["lines"] for w in line["words"] if w["confidence"] == 0}
         issues = [i for i in issues if i["line"] not in sure or i["word"] in empty
-                  or i["code"] not in ("low_confidence", "unmatched_line")]
+                  or i["code"] != "low_confidence"]
         issues += _against_reference(doc, reference)
     if second:
         issues += _against_second(doc, second)

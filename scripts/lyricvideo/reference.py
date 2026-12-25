@@ -13,6 +13,7 @@ API = "https://lrclib.net/api/search"
 MIN_SIMILARITY = 0.6        # menos que esto es otra canción
 PHRASE_OFF = 0.9            # una frase más lejos que esto de la publicada está mal puesta
 MIN_HEARD = 0.25
+WELL_HEARD = 0.5            # con esta confianza en todas sus palabras, una frase no se mueve
 MAX_SPREAD = 1.0            # más que esto, las frases son de otra versión
 STAMP = re.compile(r"\[(\d+):(\d+(?:\.\d+)?)\]")
 LABELS = r"official|oficial|visuali[sz]er|lyrics?|letra|audio|video|hd|4k|remaster(?:ed|izado)?"
@@ -117,14 +118,30 @@ def differences(heard: list[Timed], lines: list[dict]) -> list[dict]:
             for kind, a, b, c, d in _match(lines, heard).get_opcodes() if kind != "equal"]
 
 
+def _shift(deltas: list[float], n: int) -> float:
+    """Cuánto va corrida esta parte de la canción (coro extra, versión en vivo), según las frases vecinas."""
+    near = deltas[max(0, n - 2):n] + deltas[n + 1:n + 3]
+    if len(near) < 2:            # con una sola vecina no se sabe cuál de las dos está mal
+        return 0.0
+    closest = min(near, key=lambda d: abs(d - deltas[n]))
+    return closest if abs(closest - deltas[n]) <= PHRASE_OFF else median(near)
+
+
 def pairs(doc: dict, reference: dict | None) -> list[tuple[dict, dict]]:
-    """Cada línea nuestra con su frase publicada; nada si los tiempos publicados no sirven."""
+    """Cada línea nuestra con su frase publicada, ya corrida a este tramo de la grabación."""
     if not reference or not reference["timed"]:
         return []
     ours, theirs = doc["lines"], reference["lines"]
     blocks = SequenceMatcher(None, [normalize(l["text"]) for l in ours], [normalize(l["text"]) for l in theirs],
                              autojunk=False).get_matching_blocks()
-    return [(ours[a + i], theirs[b + i]) for a, b, size in blocks for i in range(size)]
+    found = [(ours[a + i], theirs[b + i]) for a, b, size in blocks for i in range(size)]
+    deltas = [line["start"] - phrase["start"] for line, phrase in found]
+    result = []
+    for n, (line, phrase) in enumerate(found):
+        move = _shift(deltas, n)
+        move = move if abs(move) > PHRASE_OFF else 0.0
+        result.append((line, {**phrase, "start": phrase["start"] + move, "end": phrase["end"] + move}))
+    return result
 
 
 def retime(doc: dict, reference: dict, align: Callable[[str, float, float], list[Timed]],
@@ -132,7 +149,7 @@ def retime(doc: dict, reference: dict, align: Callable[[str, float, float], list
     """Vuelve a alinear, dentro de su momento publicado, cada frase que quedó lejos de él."""
     lines = doc["lines"]
     for line, phrase in pairs(doc, reference):
-        if abs(line["start"] - phrase["start"]) <= PHRASE_OFF:
+        if abs(line["start"] - phrase["start"]) <= PHRASE_OFF or min(w["confidence"] for w in line["words"]) >= WELL_HEARD:
             continue
         n = lines.index(line)
         heard = align(line["text"], max(0, phrase["start"] - .6), min(doc["duration"], phrase["end"] + .3))

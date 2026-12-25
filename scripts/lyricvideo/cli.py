@@ -22,10 +22,16 @@ def cmd_lyrics(args) -> None:
     os.environ.setdefault("TQDM_DISABLE", "1")
     warnings.filterwarnings("ignore")
     from .engine import Engine
-    from .lyrics import run_lyrics
+    from .lyrics import mark_instrumental, run_lyrics
 
     project = Project.load(args.project)
     from .reference import guess_song, search
+
+    if args.instrumental:
+        mark_instrumental(project)
+        print("Video sin letra: listo para `lyric-video video`")
+        return
+    project.data.update({k: v for k, v in (("artist", args.artist), ("track", args.track)) if v})
 
     def lookup(data):
         artist, track = guess_song(data["title"])
@@ -171,6 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", default="large-v3-turbo")
     p.add_argument("--artist", help="para buscar la letra publicada, si el título del archivo no ayuda")
     p.add_argument("--track", help="título exacto de la canción")
+    p.add_argument("--instrumental", action="store_true", help="la canción no tiene letra")
     p.add_argument("--offline", action="store_true", help="no buscar la letra en internet")
     p.set_defaults(run=cmd_lyrics)
 

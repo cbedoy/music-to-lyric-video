@@ -185,3 +185,21 @@ def test_words_stay_inside_the_chosen_area():
             cam = [c for c in cams if c["t"] <= word["start"]][-1]
             for x, y in on_screen(word, cam, HD):
                 assert 192 <= x <= 1728 and 54 <= y <= 756, word["text"]
+
+
+@pytest.mark.parametrize("step", [.18, .3, .5])
+def test_a_shot_is_gone_when_the_next_one_starts(step):
+    """Frases pegadas, sin pausa: la toma vieja no puede encimarse con la nueva."""
+    doc = make_doc([spread("uno dos tres cuatro cinco seis siete ocho", 1 + n * 8 * step, step) for n in range(9)])
+    shots = plan(doc, {}, HD)
+    assert len(shots) > 1
+    for a, b in zip(shots, shots[1:]):
+        assert a["exit"] <= b["words"][0]["start"] + .13
+        assert a["words"][-1]["start"] < a["exit"] - a["leaving"]
+
+
+def test_a_phrase_split_only_by_length_stays_in_one_shot():
+    doc = make_doc([spread("ella vuela sobre montañas azules y"), spread("nadie la ve", 6), spread("a b c d e f g h i j k l", 8)])
+    shots = plan(doc, {}, HD)
+    together = [s for s in shots if any(w["id"] == "l003w01" for w in s["words"])]
+    assert any(w["id"] == "l003w12" for w in together[0]["words"])

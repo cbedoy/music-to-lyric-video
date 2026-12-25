@@ -5,13 +5,38 @@ import sys
 from pathlib import Path
 
 from .project import Project, UserError
-from .reference import choose, differences, retime
+from .reference import choose, differences, guess_song, retime
 from .text import format_lyrics, parse_lyrics
 from .timing import assign
 
 
 def _key(text: str, model: str, language: str) -> str:
     return hashlib.sha256("\0".join([text, model, language]).encode()).hexdigest()
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _keep(project: Project) -> None:
+    """Guarda la letra actual sin pisar copias anteriores."""
+    n, copy = 1, project.root / "lyrics.anterior.txt"
+    while copy.exists():
+        n += 1
+        copy = project.root / f"lyrics.anterior-{n}.txt"
+    project.lyrics_txt.replace(copy)
+
+
+def mark_instrumental(project: Project) -> None:
+    """Video sin letra, por decisión de la persona."""
+    if project.lyrics_txt.exists():
+        raise UserError(f"Esta canción ya tiene letra en {project.lyrics_txt}. Muévela de ahí si de verdad es instrumental.")
+    doc = {"version": 1, "language": None, "duration": project.data["duration"], "source": "instrumental",
+           "sections": [], "lines": []}
+    project.lyrics_json.write_text(json.dumps(doc), encoding="utf-8")
+    from .approval import approve
+
+    approve(project)
 
 
 def _separate(project: Project, engine) -> None:
@@ -36,7 +61,7 @@ def _use_file(project: Project, lyrics_file: Path) -> None:
     parse_lyrics(text)  # valida antes de reemplazar la que ya había
     current = project.lyrics_txt
     if current.exists() and current.read_text(encoding="utf-8") != text:
-        current.replace(project.root / "lyrics.anterior.txt")
+        _keep(project)
     current.write_text(text, encoding="utf-8")
     project.data["lyrics_source"] = "provided"
     project.save()
@@ -53,6 +78,9 @@ def _published(project: Project, heard: list, lookup) -> dict | None:
         print(f"Aviso: no pude buscar la letra en internet ({error}); sigo con la detectada.", file=sys.stderr)
         return None
     if found:
+        artist, track = guess_song(project.data["title"])
+        project.data.setdefault("artist", artist or found["artist"])
+        project.data.setdefault("track", track if artist else found["track"])
         found["differences"] = differences(heard, found["lines"])
         path.write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding="utf-8")
     return found
@@ -72,7 +100,7 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
     if lyrics_file:
         _use_file(project, lyrics_file)
     elif detect and project.lyrics_txt.exists():
-        project.lyrics_txt.replace(project.root / "lyrics.anterior.txt")
+        _keep(project)
     language = language or project.data.get("language")
     duration = project.data["duration"]
 
@@ -81,6 +109,8 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
         lines = parse_lyrics(text)
         fresh = language and project.is_fresh("lyrics", _key(text, engine.model, language))
         if fresh and project.lyrics_json.exists():
+            project.mark("lyrics_text", text_hash(text))
+            project.save()
             return json.loads(project.lyrics_json.read_text(encoding="utf-8"))
         _separate(project, engine)
         language, timed = engine.align(project.vocals, lines, language)
@@ -92,13 +122,13 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
         language, lines, timed = engine.transcribe(project.vocals, language)
         if not lines:
             raise UserError("No detecté voz cantada: parece instrumental. "
-                            "Si sí tiene letra, pásamela; si no, puedo hacer un video sin letra.")
+                            "Si tiene letra, pásala con --lyrics; si no, usa --instrumental.")
         source = "detected"
         doc = assign(lines, timed, language, duration, source)
         text = format_lyrics(doc)
         reference = _published(project, timed, lookup)
         if reference:
-            (project.root / "lyrics.anterior.txt").write_text(text, encoding="utf-8")
+            (project.root / "lyrics.detectada.txt").write_text(text, encoding="utf-8")
             text = "\n".join(line["text"] for line in reference["lines"]) + "\n"
             source = "reference"
             language, timed = engine.align(project.vocals, parse_lyrics(text), language)
@@ -108,6 +138,7 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
 
     project.lyrics_json.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     project.data.update(language=language, lyrics_source=source)
+    project.mark("lyrics_text", text_hash(text))
     project.mark("lyrics", _key(text, engine.model, language))
     project.save()
     return doc

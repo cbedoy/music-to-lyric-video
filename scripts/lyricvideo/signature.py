@@ -67,7 +67,8 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
 
 
 def metadata(project: Project, sign: dict) -> dict:
-    artist, track = guess_song(project.data["title"])
+    guessed = guess_song(project.data["title"])
+    artist, track = project.data.get("artist", guessed[0]), project.data.get("track", guessed[1])
     links = " | ".join(f"{name}: {url}" for name, url in sign["links"].items())
     credit = f"{sign['text']} {sign['emojis']} | {links}"
     return {
@@ -78,7 +79,7 @@ def metadata(project: Project, sign: dict) -> dict:
 
 
 def export(project: Project, vertical: bool, sign: dict | None = None, run=subprocess.run) -> Path:
-    from .captions import video_folder
+    from .captions import video_folder, write_captions
 
     folder = video_folder(project, vertical)
     if not (folder / "index.html").exists():
@@ -86,6 +87,9 @@ def export(project: Project, vertical: bool, sign: dict | None = None, run=subpr
     if HOST not in (folder / "index.html").read_text(encoding="utf-8"):
         raise UserError(f"El video no lleva la firma: a index.html le falta <audio id=\"song\">. "
                         f"Restáuralo y corre: lyric-video video {project.root}")
+    # Siempre con la letra y la firma actuales, aunque se hayan corregido después de crear el video.
+    write_captions(project, vertical)
+    write_signature(project, folder, (1080, 1920) if vertical else (1920, 1080), sign)
     out = folder / "renders"
     out.mkdir(exist_ok=True)
     name, n = project.data["slug"], 1

@@ -96,7 +96,7 @@ def _block(words: list[dict], strong: list[bool], style: dict, shape: tuple) -> 
 
 
 def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
-    """Tomas: cada una trae uno o dos bloques que comparten espacio y cámara."""
+    """Tomas: cada una trae bloques que comparten espacio y cámara."""
     style = {"font": "Archivo Black", **style}
     shape = BLOCK["tall" if size[1] > size[0] else "wide"]
     groups = phrases(doc, style)
@@ -113,7 +113,10 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
         look = {**style, **style.get("sections", {}).get(group[0]["section"], {})}
         block, width, height = _block(group, strong, look, shape)
         shot = shots[-1] if shots else None
-        if shot and len(shot["blocks"]) < 2 and group[0]["start"] - shot["words"][-1]["end"] < SHOT_GAP:
+        gap = group[0]["start"] - shot["words"][-1]["end"] if shot else SHOT_GAP
+        # Una frase partida solo por larga no cambia de toma a la mitad.
+        same_line = shot and group[0]["id"][:4] == shot["words"][-1]["id"][:4]
+        if gap < SHOT_GAP and (len(shot["blocks"]) < 2 or same_line and len(shot["blocks"]) < 4):
             before = shot["frame"]
             turn = TURNS[len(shots) % len(TURNS)] if look.get("turn", True) else 0
             reach = before["w"] / 2 if turn % 180 else before["h"] / 2
@@ -135,10 +138,11 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
     for i, shot in enumerate(shots):
         first, last = shot["words"][0], shot["words"][-1]
         shot["enter"] = round(max(0.05 if first["start"] > .05 else 0, first["start"] - .3), 3)
-        leave = last["end"] + .9
+        leave = max(last["end"] + .9, last["start"] + .25 + EXIT)
         if i + 1 < len(shots):
             leave = min(leave, shots[i + 1]["words"][0]["start"] + .12)
-        shot["exit"] = round(min(doc["duration"], max(leave, last["start"] + .25 + EXIT)), 3)
+        shot["exit"] = round(min(doc["duration"], leave), 3)
+        shot["leaving"] = round(max(.08, min(EXIT, (shot["exit"] - last["start"]) / 2)), 3)
     return shots
 
 
@@ -219,9 +223,9 @@ def build_kinetic(doc: dict, style: dict, size: tuple[int, int]) -> str:
             f'<div class="out" id="out-{n}"><div class="cam" id="cam-{n}"><div class="pan" id="pan-{n}">\n      '
             + "\n      ".join(words) + "\n    </div></div></div></div>")
         cameras += [[n, c["t"], c["d"], c["x"], c["y"], c["s"], c["r"]] for c in camera_path(shot, size)]
-        exits.append([n, round(shot["exit"] - EXIT, 3), 1 if n % 2 else -1])
-        if len(shot["blocks"]) > 1:
-            dims.append([[f"#k-{w['id']}" for w in shot["blocks"][0]], round(shot["blocks"][1][0]["start"] - EARLY, 3)])
+        exits.append([n, round(shot["exit"] - shot["leaving"], 3), 1 if n % 2 else -1, shot["leaving"]])
+        for old, new in zip(shot["blocks"], shot["blocks"][1:]):
+            dims.append([[f"#k-{w['id']}" for w in old], round(new[0]["start"] - EARLY, 3)])
     return f"""<!-- Generado por `lyric-video captions`; los cambios de aspecto van en {STYLE_FILE} -->
 <template>
   <style>
@@ -261,9 +265,9 @@ def build_kinetic(doc: dict, style: dict, size: tuple[int, int]) -> str:
     }}
     // la frase anterior se apaga cuando el mundo gira
     for (const [ids, at] of {json.dumps(dims)}) tl.to(ids, {{ opacity: 0.4, duration: 0.4, ease: "none" }}, at);
-    for (const [n, at, side] of {json.dumps(exits)}) {{
-      tl.to("#out-" + n, {{ scale: 1.7, rotation: 14 * side, duration: {EXIT}, ease: "power3.in" }}, at);
-      tl.to("#out-" + n, {{ opacity: 0, duration: {EXIT * .6:.3f}, ease: "none" }}, at + {EXIT * .38:.3f});
+    for (const [n, at, side, duration] of {json.dumps(exits)}) {{
+      tl.to("#out-" + n, {{ scale: 1.7, rotation: 14 * side, duration, ease: "power3.in" }}, at);
+      tl.to("#out-" + n, {{ opacity: 0, duration: duration * 0.6, ease: "none" }}, at + duration * 0.38);
     }}
     window.__timelines["captions"] = tl;
   </script>

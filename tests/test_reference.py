@@ -85,7 +85,7 @@ def test_detected_lyrics_take_the_reference_text_and_keep_a_copy(project):  # no
     found = candidate("[x:y]\n[00:01.00]hola mundo\n[00:03.00]bello y claro")
     doc = run_lyrics(project, engine, None, None, lookup=lambda data: [found])
     assert [l["text"] for l in doc["lines"]] == ["hola mundo", "bello y claro"]
-    assert "mundi" in (project.root / "lyrics.anterior.txt").read_text()
+    assert "mundi" in (project.root / "lyrics.detectada.txt").read_text()
     assert json.loads((project.root / "reference.json").read_text())["id"] == 1
     assert doc["source"] == "reference"
 
@@ -163,10 +163,11 @@ def test_untimed_reference_moves_nothing():
     assert retime(song_with(4), {**REF, "timed": False}, None)["lines"][1]["start"] == 4
 
 
-def test_words_confirmed_by_the_reference_are_not_reported_as_doubtful():
-    doc = make_doc([[("hola", 1, 1.5, .02), ("mundo", 1.5, 2, .03)]])
-    assert issue_codes(doc) == ["low_confidence", "low_confidence", "unmatched_line"]
-    assert issue_codes(doc, reference=REF) == []
+def test_a_weak_word_confirmed_by_the_reference_is_not_reported():
+    ref = {"timed": True, "lines": [{"text": "hola mundo bello", "start": 1, "end": 4}]}
+    doc = make_doc([[("hola", 1, 1.5, .9), ("mundo", 1.5, 2, .03), ("bello", 2, 2.5, .9)]])
+    assert issue_codes(doc) == ["low_confidence"]
+    assert issue_codes(doc, reference=ref) == []
 
 
 def test_detection_with_reference_retimes(project):  # noqa: F811

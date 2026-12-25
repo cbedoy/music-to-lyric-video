@@ -30,7 +30,7 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 
 ### Letra (pasos 2 a 4)
 
-- `lyrics` busca la letra en lrclib.net con el artista y el título del archivo. Corrige las palabras mal oídas, y usa el inicio y la duración de cada frase para reubicar las que quedaron fuera de lugar. La detección original queda en `lyrics.anterior.txt`.
+- `lyrics` busca la letra en lrclib.net con el artista y el título del archivo. Corrige las palabras mal oídas, y usa el inicio y la duración de cada frase para reubicar las que quedaron fuera de lugar. La detección original queda en `lyrics.detectada.txt`, y toda letra reemplazada en `lyrics.anterior*.txt`.
 - **Si dice "Sin letra publicada"**, el título suele estar mal escrito. Busca en la web el nombre exacto y repite: `lv lyrics PROYECTO --detect --artist "..." --track "..."`. Si tampoco existe, `check` hace una segunda escucha y señala dónde difiere.
 - Lee toda la letra tú, buscando frases sin sentido y coros que cambian una palabra entre repeticiones. Que `check` no marque algo no prueba que esté bien.
 - En la Parada 1 entrega: cuántas líneas hay, qué corrigió la letra publicada (minuto, oído, publicado), qué sigue dudoso con su minuto, y `review.html` abierto. No copies la letra completa en el chat.
@@ -68,7 +68,7 @@ YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la pers
 | Pasa | Haz |
 |---|---|
 | Falla YouTube | Un reintento; si sigue, pide el archivo |
-| Es instrumental | Avisa y ofrece un video sin letra |
+| Es instrumental | Avisa y ofrece un video sin letra: `lv lyrics PROYECTO --instrumental` |
 | Se oye voz sin letra en un tramo | Suele ser un coro o un «oh» que no está publicado: pregunta si va |
 | Una frase entra tarde o temprano | Revisa ese minuto en `review.html`; si toda la canción va corrida, la letra publicada es de otra versión: `--detect --offline` |
 | El render se cancela solo | Se cerró la terminal que lo lanzó: córrelo como tarea de fondo del harness, sin `nohup` ni `&` |
