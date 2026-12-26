@@ -1,6 +1,6 @@
 # Instrucciones del proyecto
 
-Cada cambio a la skill lleva su prueba y su commit inmediato, con un mensaje que diga qué cambió. Antes de subirlo, corre `scripts/music-to-lyric-video test`. Nunca subas canciones, letras, videos ni credenciales. Única excepción: los ejemplos del README, en `site/images/`: fragmentos sin audio de 5 s como máximo. Con letra visible, solo de canciones propias; de otros artistas, solo momentos instrumentales.
+Cada cambio a la skill lleva su prueba y su commit inmediato, con un mensaje que diga qué cambió. Antes de subirlo, corre `scripts/music-to-lyric-video test`. Nunca subas canciones, letras, videos ni credenciales. Única excepción: los ejemplos del README, en `site/images/`: fragmentos sin audio de 5 s como máximo. Con letra visible, solo de canciones propias; de otros artistas, solo momentos instrumentales. Los estudios de arte (`site/images/unique-art/`) son imágenes fijas y solo llevan el título de la canción, nunca su letra.
 
 ## El sitio se documenta solo
 

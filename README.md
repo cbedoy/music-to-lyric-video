@@ -37,6 +37,14 @@ Every style works in 1920×1080 and in 1080×1920, for Shorts, Reels and TikTok.
 
 The `sample` command exports the same excerpt of your song in several styles, so you can compare before choosing. See [`references/styles.md`](references/styles.md) (in Spanish).
 
+## In study: a new look for each song
+
+Can every song bring its own art instead of choosing a style? We tried it with still frames: five songs, five looks written from scratch. This is a study, not yet the default. [See the ideas, the images and the code](docs/unique-art.md).
+
+[![Fifteen frames in five rows: magnetic liquid, knitted wool, a nautical chart, concrete and a packaged toy](site/images/unique-art/sheet.jpg)](docs/unique-art.md)
+
+Songs, top to bottom: "Vicio" by Camilo Séptimo, "Nostalgia" by Technicolor Fabrics, "Náufrago" by Siddhartha, "Animals" by Architects and "Popular Monster" by Falling In Reverse. Fan-made images, not official, with no endorsement by the artists.
+
 ## Gallery
 
 Moments from videos made with the skill:
@@ -131,6 +139,7 @@ The code was written with Claude and directed by Carlos Cervantes Bedoy.
 
 - [Why this skill exists](docs/why.md): the story, the principles and what it is not
 - [How it works](docs/how-it-works.md): from the song to the finished file, and known limits
+- [Unique art](docs/unique-art.md): a study of a new look for each song
 - [`SKILL.md`](SKILL.md) and [`references/`](references/): the instructions Claude follows, in Spanish
 
 ## Tests

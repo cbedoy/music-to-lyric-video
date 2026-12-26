@@ -69,6 +69,7 @@ When a video is approved, `evidence` cuts a silent clip of up to five seconds an
 | `scripts/lyricvideo/estilos/` | The engines of the four extra styles |
 | `site/` | The public page and its gallery, listed in `evidence.json` |
 | `examples/` | The art code of three real videos in the Bedoy style |
+| `examples/arte-propio/` | The pages of the [unique art study](unique-art.md) |
 | `tests/` | Automated tests |
 | `~/ai/music-to-video/<song>/` | Your songs and videos, outside this repository |
 
