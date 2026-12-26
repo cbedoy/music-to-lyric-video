@@ -29,7 +29,11 @@ The same moment of "Chicago" by Morfema, drawn five ways. The clips are silent.
 | **Pintura**<br>Thick oil brushstrokes; painted words<br>![Pintura style](site/images/style-pintura.webp) | **Grabado**<br>Ink, torn paper and cut-out words<br>![Grabado style](site/images/style-grabado.webp) |
 | **Tipografía**<br>No drawings: words fill the frame<br>![Tipografía style](site/images/style-tipografia.webp) | |
 
-Bedoy works in 1920×1080 and 1080×1920. The other four are made for 1920×1080.
+### Portrait too
+
+Every style works in 1920×1080 and in 1080×1920, for Shorts, Reels and TikTok. Portrait is composed again, not cropped: the camera, the drawing and the rows of the lyrics change, and the area the apps cover with their buttons stays free. Ask Claude for "a vertical version too".
+
+![Four portrait frames of "Chicago", in Grabado, Cine 3D, Pintura and Tipografía](site/images/portrait.webp)
 
 The `sample` command exports the same excerpt of your song in several styles, so you can compare before choosing. See [`references/styles.md`](references/styles.md) (in Spanish).
 

@@ -23,7 +23,7 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 | 4 | **PARADA 1: letra** | `lv approve PROYECTO` cuando la persona la dé por buena |
 | 5 | Interpretar | `references/interpretation.md` |
 | 6 | **PARADA 2: estilo e idea** | pregunta el estilo y propón tres ideas; luego `lv style PROYECTO ESTILO` |
-| 7 | Crear el video, con la firma | `lv video PROYECTO` (`--vertical` para 1080×1920) |
+| 7 | Crear el video, con la firma | `lv video PROYECTO` (`--vertical` para 1080×1920, en cualquier estilo: `references/styles.md`) |
 | 8 | Hacer el arte | Bedoy: `references/art.md` y su ejemplo en `examples/`. Los demás: `references/styles.md`. Luego `lv art PROYECTO` |
 | 9 | Revisar y corregir, las vueltas que hagan falta | `lv look PROYECTO --at 3,12.5,40` y, dentro de `video/`, `lv hf check --json` |
 | 10 | Exportar con los datos del autor | `lv export PROYECTO`, como tarea de fondo |

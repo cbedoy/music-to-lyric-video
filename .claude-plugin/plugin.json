@@ -1,7 +1,7 @@
 {
   "name": "music-to-lyric-video",
   "displayName": "Music to Lyric Video",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn a song into a lyric video: words timed to the voice, with art drawn in code from what the song means. macOS on Apple Silicon.",
   "author": { "name": "Carlos Cervantes Bedoy", "url": "https://github.com/cbedoy" },
   "homepage": "https://music-to-lyric-video.vercel.app",
