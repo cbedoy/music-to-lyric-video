@@ -60,7 +60,7 @@ def _hashtags(*names: str | None) -> str:
 def _describe(project: Project, name: str, artist: str, track: str, sign: dict) -> str:
     """Texto listo para pegar. Lo que se ve en el video sale de descripcion.md, que escribe quien hizo el arte."""
     about = project.root / "descripcion.md"
-    source = re.search(r"(?:youtu\.be/|[?&]v=)([\w-]{11})", str(project.data.get("source", "")))
+    source = re.search(r"(?:youtu\.be/|[?&]v=|\[)([\w-]{11})(?![\w-])", str(project.data.get("source", "")))
     parts = [f"{name} (Lyric Video)",
              about.read_text(encoding="utf-8").strip() if about.exists() else "",
              f"🎧 Canción original: https://youtu.be/{source[1]}" if source else "",

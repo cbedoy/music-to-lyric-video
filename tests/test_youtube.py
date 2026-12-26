@@ -200,3 +200,5 @@ def test_description_is_ready_to_paste(project):  # noqa: F811
         assert part in text
     (project.root / "descripcion.md").unlink()
     assert "\n\n\n" not in _describe(project, "Mar", None, "Mar", SIGN)
+    project.data.update(source="/musica/Banda - Mar (Video) [eAA_S1LQ610].mp3")           # así nombra yt-dlp los archivos
+    assert "https://youtu.be/eAA_S1LQ610\n" in _describe(project, "Mar", None, "Mar", SIGN)
