@@ -16,8 +16,8 @@ Cada cambio a la skill lleva su prueba y su commit inmediato, con un mensaje que
 ### Dónde se publica
 
 - **Vercel:** proyecto `music-to-lyric-video`, equipo `cbedoys-projects`, carpeta raíz `site`. Es HTML sin compilación. Después de subir, comprueba que la página responda y muestre la evidencia nueva. Si no se publicó sola: `vercel deploy --prod` desde la raíz del repositorio.
-- **GitHub Pages:** `.github/workflows/pages.yml` está listo, pero el plan actual no lo permite con el repositorio privado y el trabajo se salta. Si la persona lo hace público, activa Pages con origen «GitHub Actions» y quita `#private-note` de `site/index.html`.
-- El repositorio es privado; la página no. Nunca pongas en `site/` algo que no deba ver cualquiera. No cambies la visibilidad sin que la persona lo pida.
+- **GitHub Pages:** https://cbedoy.github.io/music-to-lyric-video/, con `.github/workflows/pages.yml`. Se publica solo al cambiar `site/`. La dirección principal es la de Vercel.
+- El repositorio y la página son públicos. Nunca subas algo que no deba ver cualquiera, tampoco en el historial. No cambies la visibilidad sin que la persona lo pida.
 
 ## Plugin
 

@@ -83,7 +83,7 @@ Then, inside Claude Code:
 /plugin install music-to-lyric-video@bedoy
 ```
 
-The repository is private for now, so this works only with access to it. On your first song, Claude lists what it needs to download, about 2.5 GB, and waits for your yes.
+On your first song, Claude lists what it needs to download, about 2.5 GB, and waits for your yes.
 
 To work on the skill itself, clone the repository and link it: `ln -s "$PWD/music-to-lyric-video" ~/.claude/skills/music-to-lyric-video`.
 
