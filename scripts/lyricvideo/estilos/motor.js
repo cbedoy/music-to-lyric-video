@@ -1,6 +1,9 @@
 // Motor de los estilos. LETRA = [{ a, z, s: sección, w: [[palabra, inicio, fin, clave], ...] }]; TOMAS = [{ a, z, escena, ...ajustes }].
 const frase = t => LETRA.find(l => t >= l.a && t < l.z);
-const toma = t => TOMAS.find(o => t >= o.a && t < o.z) || TOMAS[t < TOMAS[0].a ? 0 : TOMAS.length - 1];
+// Una película sirve para los dos formatos. En vertical, el encuadre pensado para el horizontal se ignora y manda el del estilo; `alto: {...}` en una toma lo cambia solo ahí.
+const ALTO = H > W, ENCUADRE = ["cam", "sitio", "caja", "letra", "camara"], altas = new Map();
+const alta = o => { if (!altas.has(o)) { const q = { ...o }; ENCUADRE.forEach(k => delete q[k]); altas.set(o, { ...q, ...o.alto }); } return altas.get(o); };
+const toma = t => { const o = TOMAS.find(o => t >= o.a && t < o.z) || TOMAS[t < TOMAS[0].a ? 0 : TOMAS.length - 1]; return ALTO ? alta(o) : o; };
 const avance = (t, o) => clamp((t - o.a) / (o.z - o.a));
 const limpia = s => s.replace(/^[.,;:"“”«»]+|[.,;:"“”«»]+$/g, "") || s;
 const escena = t => ({ t });
@@ -11,12 +14,17 @@ function renglones(w, n = clamp(Math.ceil(w.reduce((s, x) => s + x[0].length + 1
     for (let k = i + 1; k <= w.length - (n - 1 - filas.length); k++) prueba(k, [...filas, w.slice(i, k)]); };
   prueba(0, []); return mejor[1];
 }
+// Renglones y escala de una frase en una caja X por Y; ancho(fila) la mide. En vertical usa los renglones que dejan la letra más grande.
+function acomoda(w, X, Y, ancho, alto, tope = 9, lado = .9, cielo = .86) {
+  const con = n => { const filas = renglones(w, n), anchos = filas.map(ancho); return { filas, anchos, esc: min(X * lado / max(...anchos), Y * cielo / (alto * filas.length), tope) }; };
+  if (!ALTO) return con();
+  let mejor = con(1); for (let n = 2; n <= min(6, w.length); n++) { const otro = con(n); if (otro.esc > mejor.esc * 1.02) mejor = otro; } return mejor;
+}
 // Pinta la frase en un lienzo de texto; pon(c, palabra, x, y, ancho, i) dibuja cada palabra ya colocada. alto: renglón de una letra de 200 px.
-function compone(c, f, X, Y, { fuente, alto = 215, espacio = 56, mayus = true, tope = 2.1, pon }) {
+function compone(c, f, X, Y, { fuente, alto = 215, espacio = 56, mayus = true, tope = 2.1, cielo = .86, pon }) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.fillStyle = "#000"; c.fillRect(0, 0, X, Y); if (!f) return;
   c.font = fuente; c.textBaseline = "alphabetic"; c.lineJoin = c.lineCap = "round"; let i = 0;
-  const filas = renglones(f.w.map(w => [mayus ? limpia(w[0]).toUpperCase() : limpia(w[0]), ...w.slice(1)])), anchos = filas.map(r => r.reduce((s, w) => s + c.measureText(w[0]).width + espacio, -espacio));
-  const esc = min(X * .9 / max(...anchos), Y * .86 / (alto * filas.length), tope);
+  const { filas, anchos, esc } = acomoda(f.w.map(w => [mayus ? limpia(w[0]).toUpperCase() : limpia(w[0]), ...w.slice(1)]), X, Y, r => r.reduce((s, w) => s + c.measureText(w[0]).width + espacio, -espacio), alto, tope, .9, cielo);
   filas.forEach((r, k) => { let x = -anchos[k] / 2; const y = (k - (filas.length - 1) / 2) * alto + 68;
     for (const w of r) { const an = c.measureText(w[0]).width; c.save(); c.translate(X / 2, Y / 2); c.scale(esc, esc); pon(c, w, x, y, an, i++); c.restore(); x += an + espacio; } });
 }
