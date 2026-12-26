@@ -85,7 +85,7 @@ La primera versión nunca es la buena. Errores que ya salieron:
 - Figuras de luz delante de algo claro: se pierden. Oscurece el fondo.
 - Rodillas siempre dobladas, faldas que nadie pidió, pies que patinan.
 - La firma grande de los últimos 7 s ocupa la parte baja al centro: sube la escena final.
-- Ruido o grano que cambia en cada cuadro: el MP4 pasó de 1 GB. `look --final` dice el peso; unos 50 MB por minuto es normal.
+- Ruido o grano que cambia en cada cuadro: el MP4 pasó de 1 GB. `look --final` dice el peso; de 40 a 110 MB por minuto es normal.
 - La firma pequeña también tapa: nada importante abajo a la derecha.
 - Una imagen que se puede leer mal. Mira cada cuadro como alguien que no conoce la idea; en una canción de duelo, una figura colgando de un hilo no se deja aunque se vea bonita.
 
