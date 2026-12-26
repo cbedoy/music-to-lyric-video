@@ -1,0 +1,55 @@
+# Estilos
+
+| Estilo | Cómo se ve | Va con | Escenas que trae |
+|---|---|---|---|
+| `bedoy` (default) | siluetas planas, figuras de luz, un hilo que une, letra gruesa que gira | historias con personajes | se dibuja por canción: `references/art.md` |
+| `cine-3d` | lugares de noche con luz real, sin personajes; la letra es luz, vaho o neón | nocturnas, de ausencia | `cuarto`, `vidrio`, `ciudad` |
+| `pintura` | óleo de pinceladas gruesas; la letra va pintada | nostálgicas, íntimas, de paisaje | `habitacion`, `lago`, `tormenta` |
+| `grabado` | tinta, papel rasgado y dos colores; palabras recortadas; se mueve a saltos | rock, punk, rabia, ironía | `ojo`, `labios`, `rayos` |
+| `tipografia` | sin dibujos: las palabras llenan el cuadro | rápidas, mucha letra, frases fuertes | `llora`, `estalla`, `llena`, `filas`, `ciudad`, `atraviesa`, `late` |
+
+Todos se hacen con código en la computadora de la persona: no gastan créditos. Exportar no gasta tokens; diseñar escenas nuevas sí.
+
+## Elegir
+
+`lv style PROYECTO` los muestra y `lv style PROYECTO pintura` elige uno, antes de `lv video`. Para verlos con la canción misma:
+
+`lv sample PROYECTO --start 43 --length 20 --style cine-3d,pintura` exporta cada fragmento en `muestras/<estilo>.mp4` y una hoja `muestras/comparacion.jpg` con un renglón por estilo. Sin `--style` hace los cuatro que no se dibujan a mano. `bedoy` solo tiene muestra si ese video ya se exportó. Elige un tramo que incluya la frase más fuerte. Córrelo como tarea de fondo: tarda alrededor de un minuto por cada 20 s y estilo.
+
+## Hacer el video en un estilo con letra propia
+
+`lv video` deja `video/arte/build.py` y `mundo.js` con tomas de arranque que rotan las escenas del estilo. **Eso es un borrador, no el video.** Tu trabajo es `mundo.js`:
+
+```js
+const TOMAS = [                                   // segundos de la canción; el corte cae entre frases
+  { a: 0, z: 29, escena: "ciudad" },
+  { a: 29, z: 43.2, escena: "muelle", rayos: [31.2, [35, .4]] }];   // rayos: golpes de luz, con fuerza opcional
+const CLAVES = ["humo", "frío"];                  // palabras que se destacan; sin esto, la nota más larga de cada frase
+const COLORES = { golpe: "#1f8a5b" };             // cambia la paleta del estilo; sus nombres están al inicio de su .js
+const ESCENAS = { muelle(t, k, o) { ... } };      // escenas propias: pintura y tipografia
+```
+
+1. Cada toma responde a lo que su frase dice. Una escena del estilo que no viene al caso se cambia por una propia.
+2. Mínimo dos escenas propias por canción, y paleta propia: es lo que evita que dos videos del mismo estilo parezcan el mismo.
+3. Ninguna toma pasa de 15 s sin que algo cambie, y el coro regresa a su lugar con algo más.
+4. En los instrumentales no hay letra: ahí la imagen tiene que sostenerse sola.
+
+### Escenas propias
+
+Lee antes `scripts/lyricvideo/estilos/motor.js` y el `.js` del estilo.
+
+- **pintura:** `ESCENAS.x = (t, k, o) => ({ caja: [x0, y0, x1, y1], vort: [[x, y, fuerza], ...4] })`. Dibuja un boceto simple en `b` (canvas de 960×540): manchas de color y siluetas con contraste. El motor pone las pinceladas; lo que mida menos de 8 px se pierde. `caja` es la zona de la letra (0 a 1) y `vort` los remolinos, en alturas de cuadro desde abajo a la izquierda.
+- **tipografia:** `ESCENAS.x = (t, f, o) => {}` dibuja la frase `f` en `g`. `muro` reparte las palabras, `ajusta` estira una a su caja, `entra(t, palabra)` da su entrada y `pulso(t)` la fuerza de la música.
+- **cine-3d y grabado:** sus escenas son sombreadores (GLSL). `camara: k => ({ uRo, uLook, uF })` en una toma cambia el encuadre de `cine-3d`, y `luz` su exposición; `sitio: [x, y, ancho, alto]` mueve los recortes de `grabado`. Para un lugar nuevo copia el `.js` del estilo junto a `mundo.js` y pásalo con `Film(..., kit=aqui / "cine-propio.js")`.
+
+Los cuatro están hechos para 1920×1080. En vertical (`--vertical`) se deforman: avisa antes de ofrecerlo; hoy solo Bedoy se ha hecho vertical con `canvas(1080, 1920)`.
+
+## Revisar
+
+Lo mismo que en `references/art.md`, y además:
+
+- Lee cada cuadro sin conocer la idea. Una línea vertical sobre la cabeza de alguien parece una soga; gotas rojas o cafés parecen sangre; algo parado entre dos ojos parece nariz. Ya pasaron las tres.
+- Que cada palabra se lea a tiempo, también la última antes de un corte.
+- Destellos de cuadro completo: nunca más de dos por segundo.
+
+Una escena nueva que sirva para otras canciones se agrega al estilo, con su nombre en `styles.py`, su prueba y su commit.

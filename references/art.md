@@ -1,4 +1,6 @@
-# Hacer el arte
+# Hacer el arte: estilo Bedoy
+
+Para los otros estilos ve `references/styles.md`; las reglas y la revisión de aquí valen para todos.
 
 Antes de empezar, lee la skill `hyperframes` y su `references/types/music.md`. De ahí toma el contrato técnico; el proceso y el estilo los manda esta skill: aquí no hacen falta `SPEC.md`, `REVIEW.md`, Studio ni sus propuestas, y sí caben brillos y partículas.
 

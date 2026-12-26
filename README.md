@@ -6,8 +6,8 @@ Skill de Claude Code que convierte una canción en un lyric video: cada palabra 
 
 1. Recibe un MP3, un WAV o un link de YouTube. La letra es opcional.
 2. Separa la voz, detecta la letra, la compara con la publicada en lrclib.net (solo envía artista y título) y mide el tiempo de cada palabra.
-3. Se detiene para que apruebes la letra y elijas entre tres ideas visuales.
-4. Dibuja y anima todo con código. Trae tres técnicas con su ejemplo en `examples/`: papel recortado, ciudad de neón y lienzo continuo que vibra con el audio.
+3. Se detiene para que apruebes la letra y elijas el estilo y la idea visual.
+4. Dibuja y anima todo con código, sin créditos, en uno de cinco estilos: **Bedoy** (el default, con tres técnicas en `examples/`), **Cine 3D**, **Pintura al óleo**, **Grabado y collage** y **Tipografía pura**. `sample` exporta un fragmento en cada uno para compararlos. Ver `references/styles.md`.
 5. Exporta un MP4 de 1920×1080 o 1080×1920 con tu firma y tus datos.
 6. Prepara título, descripción, etiquetas, subtítulos y miniatura para YouTube, y lo sube solo si tú lo pides. Ver `references/youtube.md`.
 

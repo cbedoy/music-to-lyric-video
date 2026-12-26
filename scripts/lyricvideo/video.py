@@ -9,6 +9,7 @@ from pathlib import Path
 from .captions import DEFAULT_STYLE, STYLE_FILE, video_folder, write_captions
 from .project import Project, UserError
 from .signature import write_signature
+from .styles import DEFAULT, starter
 
 COMMAND = Path(__file__).resolve().parents[1] / "music-to-lyric-video"
 
@@ -40,29 +41,36 @@ INDEX = """<!doctype html>
 """
 
 
+def scaffold(project: Project, folder: Path, vertical: bool, song: Path, run=subprocess.run) -> None:
+    """Proyecto HyperFrames vacío con su canción, la capa de letra y la marca donde van las escenas."""
+    with tempfile.TemporaryDirectory(prefix=".video-", dir=project.root) as temp:
+        resolution = "portrait" if vertical else "landscape"
+        result = run([str(COMMAND), "hf", "init", "video", "--non-interactive", "--skip-transcribe",
+                      "--skip-skills", "--resolution", resolution],
+                     cwd=temp, capture_output=True, text=True)
+        made = Path(temp) / "video"
+        if result.returncode != 0 or not made.is_dir():
+            raise UserError("HyperFrames no pudo crear el proyecto: " + (result.stderr or result.stdout).strip()[-300:])
+        (made / "assets").mkdir(exist_ok=True)
+        (made / "compositions").mkdir(exist_ok=True)
+        shutil.copyfile(song, made / "assets" / song.name)
+        own = project.data.get("style", DEFAULT) != DEFAULT
+        (made / STYLE_FILE).write_text(json.dumps({**DEFAULT_STYLE, **({"mode": "art"} if own else {})}, ensure_ascii=False, indent=2), encoding="utf-8")
+        width, height = (1080, 1920) if vertical else (1920, 1080)
+        (made / "index.html").write_text(INDEX.format(
+            language=project.data.get("language", "es"), resolution=resolution, title=escape(project.data["title"]),
+            width=width, height=height, duration=round(project.data["duration"], 3), song=song.name,
+        ), encoding="utf-8")
+        made.rename(folder)
+
+
 def create_video(project: Project, vertical: bool, run=subprocess.run) -> Path:
     folder = video_folder(project, vertical)
     if not project.lyrics_json.exists():
         raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     if not folder.exists():
-        with tempfile.TemporaryDirectory(prefix=".video-", dir=project.root) as temp:
-            resolution = "portrait" if vertical else "landscape"
-            result = run([str(COMMAND), "hf", "init", "video", "--non-interactive", "--skip-transcribe",
-                          "--skip-skills", "--resolution", resolution],
-                         cwd=temp, capture_output=True, text=True)
-            made = Path(temp) / "video"
-            if result.returncode != 0 or not made.is_dir():
-                raise UserError("HyperFrames no pudo crear el proyecto: " + (result.stderr or result.stdout).strip()[-300:])
-            (made / "assets").mkdir(exist_ok=True)
-            (made / "compositions").mkdir(exist_ok=True)
-            shutil.copyfile(project.song, made / "assets" / project.song.name)
-            (made / STYLE_FILE).write_text(json.dumps(DEFAULT_STYLE, ensure_ascii=False, indent=2), encoding="utf-8")
-            width, height = (1080, 1920) if vertical else (1920, 1080)
-            (made / "index.html").write_text(INDEX.format(
-                language=project.data.get("language", "es"), resolution=resolution, title=escape(project.data["title"]),
-                width=width, height=height, duration=round(project.data["duration"], 3), song=project.song.name,
-            ), encoding="utf-8")
-            made.rename(folder)
+        scaffold(project, folder, vertical, project.song, run)
+        starter(project, folder, project.data.get("style", DEFAULT))
     write_captions(project, vertical)
     write_signature(project, folder, (1080, 1920) if vertical else (1920, 1080))
     return folder

@@ -7,6 +7,13 @@ from pathlib import Path
 from .kinetic import build_kinetic
 from .project import Project, UserError
 
+# modo "art": la letra la dibuja el estilo elegido dentro de sus escenas
+EMPTY = """<!-- Este estilo dibuja la letra dentro del arte: ver arte/mundo.js -->
+<template>
+  <div id="root" data-composition-id="captions" data-width="{width}" data-height="{height}"></div>
+  <script>window.__timelines["captions"] = gsap.timeline({{ paused: true }});</script>
+</template>
+"""
 LEAD_IN = 0.3
 LINGER = 0.8
 PREVIEW_GAP = 4.0
@@ -138,9 +145,9 @@ def write_captions(project: Project, vertical: bool) -> Path:
         style = {**DEFAULT_STYLE, **json.loads((folder / STYLE_FILE).read_text(encoding="utf-8"))}
     except ValueError as error:
         raise UserError(f"{STYLE_FILE} tiene un error de formato: {error}") from error
-    modes = {"kinetic": build_kinetic, "karaoke": build_captions}
+    modes = {"kinetic": build_kinetic, "karaoke": build_captions, "art": lambda doc, style, size: EMPTY.format(width=size[0], height=size[1])}
     if style["mode"] not in modes:
-        raise UserError(f'{STYLE_FILE}: "mode" debe ser kinetic o karaoke, no {style["mode"]!r}')
+        raise UserError(f'{STYLE_FILE}: "mode" debe ser kinetic, karaoke o art, no {style["mode"]!r}')
     path = folder / "compositions/captions.html"
     path.write_text(modes[style["mode"]](doc, style, (1080, 1920) if vertical else (1920, 1080)), encoding="utf-8")
     return path

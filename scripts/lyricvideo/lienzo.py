@@ -37,10 +37,17 @@ class World(Scene):
     def __init__(self, name, start, end, movie, titles=(), size=(1920, 1080)):
         super().__init__(name, start, end, "none", "none")
         self.movie, self.titles, self.size = Path(movie), titles, size
+        self.shift, self.css, self.extra = 0, "", ""      # shift: segundo de la canción en que arranca una muestra
+
+    def script(self, root):
+        return self.movie.read_text(encoding="utf-8")
+
+    def root(self, folder):
+        return Path(folder).resolve().parent
 
     def write(self, folder):
-        root, (w, h), name = Path(folder).resolve().parent, self.size, self.name
-        pack = lambda p: base64.b64encode(sound(p, self.end).tobytes()).decode()  # noqa: E731
+        root, (w, h), name, begin = self.root(folder), self.size, self.name, self.start + self.shift
+        pack = lambda p: base64.b64encode(sound(p, self.end + self.shift).tobytes()).decode()  # noqa: E731
         song = next((root / "audio").glob("song.*"))
         voice = root / "audio/vocals.wav"
         data = json.dumps({"fps": FPS, "bands": BANDS, "mix": pack(song), "voice": pack(voice if voice.exists() else song)})
@@ -55,11 +62,11 @@ class World(Scene):
 <template>
   <style>
     #root {{ position: absolute; inset: 0; overflow: hidden; }}
-    #{name}-lienzo {{ position: absolute; left: 0; top: 0; width: {w}px; height: {h}px; }}
+    #{name}-lienzo {{ position: absolute; left: 0; top: 0; width: {w}px; height: {h}px; }}{self.css}
   </style>
   <div id="root" data-composition-id="{name}" data-width="{w}" data-height="{h}">
     <canvas id="{name}-lienzo" width="{w}" height="{h}"></canvas>
-    {divs}
+    {self.extra}{divs}
   </div>
   <script>
   {{
@@ -68,17 +75,17 @@ class World(Scene):
     /* piezas */
 {ENGINE.read_text(encoding="utf-8")}
     /* película */
-{self.movie.read_text(encoding="utf-8")}
+{self.script(root)}
     /* reloj */
-    const tl = gsap.timeline({{ paused: true }}), reloj = {{ t: {self.start} }};
-    tl.fromTo(reloj, {{ t: {self.start} }}, {{ t: {self.start + self.dur}, duration: {self.dur}, ease: "none", onUpdate: () => dibuja(reloj.t) }}, 0);
-    {moves}dibuja({self.start});
+    const tl = gsap.timeline({{ paused: true }}), reloj = {{ t: {begin} }};
+    tl.fromTo(reloj, {{ t: {begin} }}, {{ t: {begin + self.dur}, duration: {self.dur}, ease: "none", onUpdate: () => dibuja(reloj.t) }}, 0);
+    {moves}dibuja({begin});
     window.__timelines["{name}"] = tl;
   }}
   </script>
 </template>
 """, encoding="utf-8")
-        for one in jumps(page, self.end, self.start):
+        for one in jumps(page, self.end + self.shift, begin):
             print(f"Brinco en {int(one['at'] // 60)}:{one['at'] % 60:05.2f}: {one['what']} cambia {one['by']:.2f} de un cuadro a otro")
 
 

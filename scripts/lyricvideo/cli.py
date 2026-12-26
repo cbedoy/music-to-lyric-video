@@ -134,6 +134,39 @@ def cmd_video(args) -> None:
     print(create_video(project, args.vertical))
 
 
+def cmd_style(args) -> None:
+    from .captions import video_folder
+    from .styles import DEFAULT, STYLES, find
+
+    project = Project.load(args.project)
+    now = project.data.get("style", DEFAULT)
+    if args.name:
+        find(args.name)
+        if args.name != now and any(video_folder(project, v).exists() for v in (False, True)):
+            raise UserError(f"Este video ya empezó en {STYLES[now]['name']}. Para compararlo con otro usa `sample`; "
+                            "para rehacerlo, la persona debe mover o renombrar antes su carpeta video/")
+        project.data["style"] = now = args.name
+        project.save()
+    for key, one in STYLES.items():
+        print(f"{'->' if key == now else '  '} {key}{' (default)' if key == DEFAULT else ''}: {one['name']}. {one['looks'].capitalize()}. Va con canciones {one['suits']}.")
+
+
+def cmd_sample(args) -> None:
+    from .approval import require_approved
+    from .styles import STYLES, compare, find, sample
+
+    project = Project.load(args.project)
+    require_approved(project)
+    names = [k for k, v in STYLES.items() if "scenes" in v] if args.style == "todos" else args.style.split(",")
+    for name in names:
+        find(name)
+    made = []
+    for name in names:
+        made.append(sample(project, name, args.start, args.length))
+        print(made[-1], flush=True)
+    print(f"Hoja, un renglón por estilo: {compare(project, made, args.length)}")
+
+
 def cmd_art(args) -> None:
     script = Project.load(args.project).root / ("video-vertical" if args.vertical else "video") / "arte/build.py"
     if not script.is_file():
@@ -256,6 +289,18 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("project", type=Path)
         p.add_argument("--vertical", action="store_true", help="1080x1920")
         p.set_defaults(run=run)
+
+    p = commands.add_parser("style", help="muestra los estilos o elige uno para esta canción")
+    p.add_argument("project", type=Path)
+    p.add_argument("name", nargs="?", help="bedoy si no se elige otro")
+    p.set_defaults(run=cmd_style)
+
+    p = commands.add_parser("sample", help="exporta un fragmento en uno o varios estilos, para comparar")
+    p.add_argument("project", type=Path)
+    p.add_argument("--style", default="todos", help="nombres separados por comas; sin esto, todos los que no se dibujan a mano")
+    p.add_argument("--start", type=float, required=True)
+    p.add_argument("--length", type=float, default=20)
+    p.set_defaults(run=cmd_sample)
 
     p = commands.add_parser("move", help="corrige a mano cuándo empieza (y termina) una frase")
     p.add_argument("project", type=Path)
