@@ -92,6 +92,8 @@ def test_long_line_uses_smaller_type_and_vertical_even_smaller():
 def project(tone, tmp_path):
     p = ingest(str(tone("a.wav")), tmp_path / "out")
     p.lyrics_json.write_text(json.dumps(doc_of((0.5, 1.5))))
+    p.data["style"] = "bedoy"
+    p.save()
     return p
 
 

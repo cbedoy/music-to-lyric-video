@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf8><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&display=block" rel=stylesheet><style>*{margin:0}body{width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style><canvas id=c width=1920 height=1080></canvas><script>
+const E=+new URLSearchParams(location.search).get("e")||0,TW=4096,TH=2304;let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const t=document.createElement("canvas");t.width=TW;t.height=TH;const x=t.getContext("2d",{willReadFrequently:true});
+// Plano de alturas: R = altura, G = gente. Un corral de concreto visto desde el aire.
+const gr=(v,g=0)=>`rgb(${v},${g},0)`;
+function gente(X,Y,base){x.fillStyle=gr(base+26,255);x.beginPath();x.ellipse(X,Y,3.7,3.1,rnd()*3,0,7);x.fill()}
+function espiral(){const cx=TW*.52,cy=TH*.52,r0=150,b=172/(2*Math.PI),suelo=(a)=>30+Math.min(80,a*2.4);
+ x.fillStyle=gr(112);x.fillRect(0,0,TW,TH);
+ // piso que baja hacia el centro
+ for(let a=52;a>0;a-=.02){const r=r0+b*a;x.strokeStyle=gr(Math.round(suelo(a)));x.lineWidth=190;x.beginPath();x.arc(cx,cy,r,a,a+.05);x.stroke()}
+ x.fillStyle=gr(0);x.beginPath();x.arc(cx,cy,r0-20,0,7);x.fill();
+ x.lineCap="butt";for(let a=0;a<52;a+=.012){const r=r0+b*a+86;if(a%7.1>6.93)continue;x.strokeStyle=gr(Math.round(Math.min(255,suelo(a)+105)));x.lineWidth=20;x.beginPath();x.arc(cx,cy,r,a,a+.02);x.stroke()}
+ for(let n=0;n<17000;n++){const a=52*Math.sqrt(rnd())*(.999),den=.55+.45*Math.sin(a*1.7)*Math.sin(a*.31);if(rnd()>den)continue;const o=(rnd()+rnd()-1)*62,r=r0+b*a+o;if(r<r0+5)continue;gente(cx+Math.cos(a)*r,cy+Math.sin(a)*r,Math.round(suelo(a)))}
+ // compuertas
+ for(let i=0;i<10;i++){const a=9+i*4.3,r=r0+b*a;x.strokeStyle=gr(Math.round(suelo(a)+140));x.lineWidth=26;for(const s of[-1,1]){x.beginPath();x.moveTo(cx+Math.cos(a)*(r+s*78),cy+Math.sin(a)*(r+s*78));x.lineTo(cx+Math.cos(a)*(r+s*34),cy+Math.sin(a)*(r+s*34));x.stroke()}}}
+function letras(){x.fillStyle=gr(40);x.fillRect(0,0,TW,TH);x.font="900 1130px 'Big Shoulders Display'";x.textAlign="center";x.lineJoin="miter";x.miterLimit=3;x.letterSpacing="78px";const m=x.measureText("ANIMALS").width,k=3420/m;const T=f=>{x.save();x.translate(TW/2+20,TH/2+410*1.06);x.scale(k,1.06);f();x.restore()};
+ for(const w of[560,440,320,200,80]){T(()=>{x.strokeStyle=gr(150);x.lineWidth=w;x.strokeText("ANIMALS",0,0);x.strokeStyle=gr(40);x.lineWidth=w-26;x.strokeText("ANIMALS",0,0)})}
+ x.strokeStyle=gr(40);x.lineWidth=52;for(let i=0;i<16;i++){const X=rnd()*TW,up=i%2;x.beginPath();x.moveTo(X,up?0:TH);x.lineTo(X+(rnd()-.5)*200,up?TH*.235:TH*.765);x.stroke()}
+ T(()=>{x.fillStyle=gr(235);x.fillText("ANIMALS",0,0)});
+ const d=x.getImageData(0,0,TW,TH).data,P=[];for(let n=0;n<60000;n++){const X=rnd()*TW|0,Y=rnd()*TH|0;let ok=d[(Y*TW+X)*4]===40;for(const[a,b]of[[9,0],[-9,0],[0,9],[0,-9]]){const q=d[((Math.max(0,Math.min(TH-1,Y+b)))*TW+Math.max(0,Math.min(TW-1,X+a)))*4];if(q!==40)ok=false}if(ok&&rnd()<.35+.65*Math.max(0,Math.sin(X*.0031+1)*Math.cos(Y*.004)))P.push([X,Y])}P.forEach(p=>gente(...p,40))}
+const FS=`#version 300 es
+precision highp float;out vec4 O;uniform vec2 R;uniform float E;uniform sampler2D M;
+float h1(vec2 p){p=fract(p*vec2(123.3,456.2));p+=dot(p,p+45.3);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float AL;vec2 uvd(vec2 p){return vec2(p.x/16.+.5,p.y/9.+.5);}
+vec2 mp(vec2 p){return textureLod(M,uvd(p),0.).rg;}float H(vec2 p){return mp(p).r*AL;}
+const vec3 S=normalize(vec3(-.80,.42,-.36));
+float sombra(vec3 p){float s=1.;float t=.012;for(int i=0;i<150;i++){vec3 q=p+S*t;if(q.y>AL)break;float d=q.y-H(q.xz);if(d<0.)return 0.;s=min(s,d*26./t);t+=.010+t*.012;}return clamp(s,0.,1.);}
+void main(){AL=E<.5?1.05:E<1.5?1.15:.95;vec3 tot=vec3(0);for(int a=0;a<4;a++){vec2 o=vec2(float(a&1),float(a>>1))*.5-.25;vec2 uv=(2.*(gl_FragCoord.xy+o)-R)/R.y;
+ vec3 ro=E<.5?vec3(1.6,9.2,4.6):E<1.5?vec3(4.3,3.0,4.1):vec3(-.6,10.6,2.9),ta=E<.5?vec3(.25,0,.28):E<1.5?vec3(.55,.0,.45):vec3(0.,0,.12);float f=E<.5?2.35:E<1.5?1.75:2.5;
+ vec3 w=normalize(ta-ro),u=normalize(cross(w,vec3(0,1,0))),v=cross(u,w),rd=normalize(uv.x*u+uv.y*v+f*w);float t=ro.y>AL?(AL-ro.y)/rd.y:0.;bool hit=false;if(rd.y<0.||ro.y<=AL){float pt=t;for(int i=0;i<900;i++){vec3 p=ro+rd*t;float d=p.y-H(p.xz);if(d<0.){hit=true;for(int k=0;k<7;k++){float m=(pt+t)*.5;vec3 q=ro+rd*m;if(q.y<H(q.xz))t=m;else pt=m;}break;}pt=t;t+=max(.0035,d*.16);if(t>26.||(p.y>AL&&rd.y>0.))break;}}
+ vec3 nieb=E>.5&&E<1.5?vec3(.86,.70,.42):vec3(.62,.56,.46);vec3 c=nieb*(.75+.25*uv.y);
+ if(hit){vec3 p=ro+rd*t;vec2 e=vec2(.0045,0);float hx=H(p.xz+e.xy)-H(p.xz-e.xy),hz=H(p.xz+e.yx)-H(p.xz-e.yx);vec3 n=normalize(vec3(-hx,.009,-hz));float g=mp(p.xz).g,al=mp(p.xz).r;
+  vec2 cu=abs(n.y)>.6?p.xz:vec2(p.x+p.z,p.y*1.);float man=fb(cu*2.3),fi=fb(cu*19.);vec3 b=vec3(.46,.45,.43)*(.62+.55*man)*(.86+.28*fi);if(n.y<.6){b*=.80+.2*step(.06,fract(p.y*4.2));b*=1.-.55*smoothstep(.42,.75,fb(vec2((p.x+p.z)*5.,p.y*.7)));}
+  else{vec2 j=abs(fract(p.xz*1.55)-.5);b*=1.-.35*smoothstep(.488,.497,max(j.x,j.y));b=mix(b,b*vec3(.62,.60,.58),smoothstep(.45,.65,fb(p.xz*1.1+3.))*.8);}
+  if(g>.4)b=mix(vec3(.05,.05,.055),vec3(.15,.13,.12),h1(floor(p.xz*38.)));
+  float ao=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.04+.028*float(i);ao+=clamp((H(p.xz+vec2(cos(a),sin(a))*r)-p.y)/r,0.,1.6);}ao=exp(-ao*.16);
+  float s=max(dot(n,S),0.)*sombra(p+n*.012);c=b*(s*vec3(3.5,2.75,1.75)+ao*vec3(.20,.25,.33)*(.6+.4*n.y));
+  if(E<1.5){float po=length(p.xz-vec2(.32,.18));c*=smoothstep(.30,.66,po+al*3.*AL*0.+(p.y>.12?1.:0.));}
+  float ni=1.-exp(-max(t-(E<.5?8.:E<1.5?3.2:9.),0.)*(E<.5?.05:E<1.5?.17:.02));c=mix(c,nieb*(E>.5&&E<1.5?1.0:.7),ni);}
+ if(E>.5&&E<1.5){float so=max(dot(rd,normalize(vec3(-.80,.20,-.36))),0.);c+=vec3(1.,.62,.24)*(pow(so,9.)*.55+pow(so,90.)*.7);}
+ tot+=min(c,vec3(3.));}
+ vec3 c=tot/4.;vec2 q=gl_FragCoord.xy/R-.5;c*=1.-.75*smoothstep(.35,.95,length(q)*1.25);c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,.80);c+=(h1(gl_FragCoord.xy+.5)-.5)*.055;O=vec4(c,1);}`;
+document.fonts.load("900 100px 'Big Shoulders Display'").then(()=>{E===2?letras():espiral();const gl=c.getContext("webgl2",{preserveDrawingBuffer:true});const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log("GLSL "+gl.getShaderInfoLog(o));return o};const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,"#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}"));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);gl.useProgram(p);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+gl.uniform2f(gl.getUniformLocation(p,"R"),1920,1080);gl.uniform1f(gl.getUniformLocation(p,"E"),E);gl.enable(gl.SCISSOR_TEST);for(let y=0;y<1080;y+=90)for(let q=0;q<1920;q+=240){gl.scissor(q,y,240,90);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish()}document.title="LISTO"});
+</script>

@@ -9,7 +9,7 @@ from pathlib import Path
 from .captions import DEFAULT_STYLE, STYLE_FILE, video_folder, write_captions
 from .project import Project, UserError
 from .signature import write_signature
-from .styles import DEFAULT, starter
+from .styles import HAND, chosen, starter
 
 COMMAND = Path(__file__).resolve().parents[1] / "music-to-lyric-video"
 
@@ -54,7 +54,7 @@ def scaffold(project: Project, folder: Path, vertical: bool, song: Path, run=sub
         (made / "assets").mkdir(exist_ok=True)
         (made / "compositions").mkdir(exist_ok=True)
         shutil.copyfile(song, made / "assets" / song.name)
-        own = project.data.get("style", DEFAULT) != DEFAULT
+        own = chosen(project) != HAND
         (made / STYLE_FILE).write_text(json.dumps({**DEFAULT_STYLE, **({"mode": "art"} if own else {})}, ensure_ascii=False, indent=2), encoding="utf-8")
         width, height = (1080, 1920) if vertical else (1920, 1080)
         (made / "index.html").write_text(INDEX.format(
@@ -69,8 +69,14 @@ def create_video(project: Project, vertical: bool, run=subprocess.run) -> Path:
     if not project.lyrics_json.exists():
         raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     if not folder.exists():
+        style = chosen(project)
+        if style == "propio" and not project.data.get("sketch"):
+            raise UserError(f"Falta elegir el arte de esta canción: propón ideas con `music-to-lyric-video sketch {project.root} NOMBRE`, "
+                            "o elige un estilo existente con `style`")
+        project.data["style"] = style                  # queda escrito: desde aquí ya no depende del default
         scaffold(project, folder, vertical, project.song, run)
-        starter(project, folder, project.data.get("style", DEFAULT))
+        starter(project, folder, style)
+        project.save()
     write_captions(project, vertical)
     write_signature(project, folder, (1080, 1920) if vertical else (1920, 1080))
     return folder

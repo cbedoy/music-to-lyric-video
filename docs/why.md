@@ -33,13 +33,13 @@ The skill times every word against the isolated voice, not against the beat or a
 
 ### The art has to mean something
 
-Particles, sound waves and gradients fit any song, so they say nothing about this one. Before drawing, the skill reads the approved lyrics and writes down what happens, who is speaking, to whom, and what changes by the end. It then proposes three different videos, and you choose.
+Particles, sound waves and gradients fit any song, so they say nothing about this one. Before drawing, the skill reads the approved lyrics and writes down what happens, who is speaking, to whom, and what changes by the end. It then proposes three different videos, shows you an image of each, and you choose.
 
 If you know what the song is about, your reading wins over the skill's.
 
 ### No two songs should look the same
 
-The first videos were good, but together they looked like one video in different colors. That is why there are now five styles, and why each song needs scenes and a palette of its own.
+The first videos were good, but together they looked like one video in different colors. Adding four more styles helped for a while, but then every video looked like one of five. So now the default is no style at all: each song gets its own material, lettering, light and camera, and the skill checks that they do not repeat an earlier video. [How we got there](unique-art.md).
 
 ### Drawn with code
 
@@ -56,7 +56,7 @@ The trade-off is that it looks illustrated, painted or modeled. It does not look
 
 | | |
 |---|---|
-| **You** | Bring the song, confirm the lyrics, say what it is about, choose the style and idea, ask for changes, approve the result |
+| **You** | Bring the song, confirm the lyrics, say what it is about, choose the look, ask for changes, approve the result |
 | **Claude** | Interprets the lyrics, proposes ideas, writes the scenes and reviews the frames |
 | **Speech models** | Separate the voice, detect the words and time them |
 | **Ordinary code** | Lays out the words, moves the camera, renders, signs and exports |

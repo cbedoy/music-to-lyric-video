@@ -136,19 +136,49 @@ def cmd_video(args) -> None:
 
 def cmd_style(args) -> None:
     from .captions import video_folder
-    from .styles import DEFAULT, STYLES, find
+    from .styles import DEFAULT, STYLES, chosen, find
+    from .unique import choose
 
     project = Project.load(args.project)
-    now = project.data.get("style", DEFAULT)
+    now = chosen(project)
+    if args.sketch and args.name != "propio":
+        raise UserError("--sketch solo va con el estilo propio")
     if args.name:
         find(args.name)
-        if args.name != now and any(video_folder(project, v).exists() for v in (False, True)):
+        if args.name == "propio" and not args.sketch:
+            raise UserError(f"Di cuál propuesta eligió la persona, con --sketch NOMBRE. Para proponer: music-to-lyric-video sketch {project.root} NOMBRE")
+        if (args.name != now or args.sketch != project.data.get("sketch")) and any(video_folder(project, v).exists() for v in (False, True)):
             raise UserError(f"Este video ya empezó en {STYLES[now]['name']}. Para compararlo con otro usa `sample`; "
                             "para rehacerlo, la persona debe mover o renombrar antes su carpeta video/")
-        project.data["style"] = now = args.name
-        project.save()
+        now = args.name
+        if args.sketch:
+            choose(project, args.sketch)
+        else:
+            project.data["style"] = now
+            project.data.pop("sketch", None)
+            project.save()
     for key, one in STYLES.items():
         print(f"{'->' if key == now else '  '} {key}{' (default)' if key == DEFAULT else ''}: {one['name']}. {one['looks'].capitalize()}. Va con canciones {one['suits']}.")
+
+
+def cmd_sketch(args) -> None:
+    from .unique import TRAITS, looks, sketch
+
+    project = Project.load(args.project)
+    try:
+        times = [float(t) for t in args.at.split(",")] if args.at else None
+    except ValueError as error:
+        raise UserError("--at lleva segundos separados por comas: 3,12.5,40") from error
+    folder, image = sketch(project, args.name, times, args.vertical, args.repeat) if args.name else (None, None)
+    if image:
+        together = image.with_name(f"comparacion{'-vertical' if args.vertical else ''}.jpg")
+        print(f"{image}" + (f"\nTodas las propuestas: {together}" if together.exists() else ""))
+        return
+    print("Ya usados, para no repetirlos:")
+    for one in looks(project, args.name):
+        print(f"  {one['name']}: " + " | ".join(", ".join(v) if isinstance(v, list) else v for v in (one["look"][k] for k in TRAITS)))
+    if folder:
+        print(f"Llena {folder / 'arte.json'}, dibuja en {folder / 'mundo.js'} y repite este comando con --at SEGUNDOS")
 
 
 def cmd_sample(args) -> None:
@@ -157,7 +187,7 @@ def cmd_sample(args) -> None:
 
     project = Project.load(args.project)
     require_approved(project)
-    names = [k for k, v in STYLES.items() if "scenes" in v] if args.style == "todos" else args.style.split(",")
+    names = [k for k, v in STYLES.items() if "scenes" in v or k == "propio" and project.data.get("sketch")] if args.style == "todos" else args.style.split(",")
     for name in names:
         find(name)
     made = []
@@ -305,8 +335,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser("style", help="muestra los estilos o elige uno para esta canción")
     p.add_argument("project", type=Path)
-    p.add_argument("name", nargs="?", help="bedoy si no se elige otro")
+    p.add_argument("name", nargs="?", help="propio lleva también --sketch")
+    p.add_argument("--sketch", help="la propuesta de bocetos/ que eligió la persona")
     p.set_defaults(run=cmd_style)
+
+    p = commands.add_parser("sketch", help="propone un arte propio: lo compara con los anteriores y saca imágenes fijas")
+    p.add_argument("project", type=Path)
+    p.add_argument("name", nargs="?", help="nombre corto de la propuesta; sin él, solo muestra los aspectos ya usados")
+    p.add_argument("--at", help="segundos separados por comas; sin esto, tres repartidos")
+    p.add_argument("--vertical", action="store_true", help="1080x1920")
+    p.add_argument("--repeat", action="store_true", help="la persona quiere que se parezca a un video anterior")
+    p.set_defaults(run=cmd_sketch)
 
     p = commands.add_parser("sample", help="exporta un fragmento en uno o varios estilos, para comparar")
     p.add_argument("project", type=Path)

@@ -40,7 +40,7 @@ def test_shots_cover_the_piece_and_cut_between_phrases():
     assert [t["escena"] for t in takes[:3]] == ["a", "b", "a"]
 
 
-def test_default_is_bedoy_and_its_video_does_not_change(project):  # noqa: F811
+def test_a_bedoy_video_keeps_its_own_lettering(project):  # noqa: F811
     folder = create_video(project, vertical=False, run=fake_init)
     assert json.loads((folder / "captions.style.json").read_text())["mode"] == "kinetic" and not (folder / "arte").exists()
 
@@ -90,7 +90,7 @@ def test_engraving_plates_draw_with_their_options_and_never_leak_colors(project,
 
 def test_style_command_saves_and_refuses_after_the_video_exists(project, capsys):  # noqa: F811
     root = str(project.root)
-    assert main(["style", root]) == 0 and "-> bedoy (default)" in capsys.readouterr().out
+    assert main(["style", root]) == 0 and "-> bedoy:" in capsys.readouterr().out
     assert main(["style", root, "grabado"]) == 0 and Project.load(root).data["style"] == "grabado"
     assert main(["style", root, "acuarela"]) == 2
     create_video(Project.load(root), vertical=False, run=fake_init)

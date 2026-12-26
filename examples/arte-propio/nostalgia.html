@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf8><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=block" rel=stylesheet><style>*{margin:0}body{width:1920px;height:1080px;overflow:hidden}canvas{display:block}</style><canvas id=c width=1920 height=1080></canvas><script>
+const E=+new URLSearchParams(location.search).get("e")||0,g=c.getContext("2d"),CW=12,CH=10,N=160,M=108;
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,h=(a,b=0)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5;return x-Math.floor(x)};
+const ns=x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return h(i)*(1-u)+h(i+1)*u};
+const P={o:"#dc9a26",l:"#b8391f",v:"#1d5b4c",c:"#b7d5d6",n:"#33201a",m:"#f3e5c4",r:"#e98f86",z:"#27406b"},K=Object.keys(P),RGB=K.map(k=>[1,3,5].map(i=>parseInt(P[k].slice(i,i+2),16)));
+const a=document.createElement("canvas");a.width=N;a.height=M;const x=a.getContext("2d",{willReadFrequently:true});
+const R=(k,X,Y,W,H)=>{x.fillStyle=P[k];x.fillRect(X,Y,W,H)},poly=(k,...p)=>{x.fillStyle=P[k];x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()},circ=(k,X,Y,r,ry=r)=>{x.fillStyle=P[k];x.beginPath();x.ellipse(X,Y,r,ry,0,0,7);x.fill()};
+function cenefa(y,tipo){for(let i=0;i<N;i++){const q=((i-N/2)%16+16)%16,d=Math.abs(q-8);for(let j=0;j<9;j++){const e=Math.abs(j-4);let k=null;if(tipo?((d+e)%4===0&&d+e<=8):(d+e===4||d+e===0||(d===8&&e<2)))k=tipo?"m":"o";if(k)R(k,i,y+j,1,1)}}}
+// Dos personas a la mesa: perfil grande, suéter con franjas.
+function persona(X,s,piel,sue,fr,pelo,largo){const q=(u,v)=>[X+u*s,v];
+ poly(sue,q(-13,56),q(-6,49),q(3,50),q(8,57),q(12,72),q(9,88),q(-15,88));poly(fr,q(-13,62),q(9.5,62),q(10.5,65),q(-13.6,65));poly(fr,q(-14,71),q(12,71),q(12,74),q(-14.4,74));
+ poly(piel,q(-3,44),q(3,44),q(4,53),q(-4,52));circ(piel,X+1*s,36,8,9.5);poly(piel,q(8,35),q(11,39.5),q(8,41));
+ poly(sue,q(4,58),q(9,57),q(23,69),q(22,74),q(16,74));circ(piel,X+23.5*s,71,3,2.6);
+ if(largo){circ(pelo,X-1.5*s,31,10,8);poly(pelo,q(-11,31),q(-2,30),q(-3,56),q(-12,58));}else{circ(pelo,X-1*s,29.5,9,6);poly(pelo,q(-10,30),q(-4,30),q(-5,41),q(-9,40));}
+ R("n",Math.round(X+5*s),35,1,2);R(piel==="r"?"l":"n",Math.round(X+7*s)-1,42,2,1)}
+function cuarto(sola){R("v",0,0,N,M);for(let i=4;i<N;i+=10)for(let j=14;j<78;j+=10)R("c",i+(j/10%2|0)*5,j,1,1);
+ R("m",62,15,36,30);R("c",64,17,32,26);circ("o",80,31,7);R("m",79,17,2,26);R("m",64,29,32,2);
+ R("l",0,82,N,26);for(let i=0;i<N;i+=8)R("n",i,82,4,1);
+ persona(38,1,"r","o","l","n",0);if(!sola)persona(122,-1,"r","c","z","l",1);
+ R("n",22,87,3,12);R("n",45,87,3,12);R("n",112,87,3,12);R("n",135,87,3,12);
+ R("m",48,76,64,4);R("n",48,80,64,2);R("n",77,82,6,17);R("n",70,98,20,2);
+ for(const X of [64,92]){R(X<70?"z":"l",X,69,8,7);R(X<70?"z":"l",X<70?X-3:X+8,71,3,1);R(X<70?"z":"l",X<70?X-3:X+8,73,3,1);R(X<70?"z":"l",X<70?X-3:X+10,71,1,3);for(let j=0;j<8;j++)R("m",X+3+Math.round(Math.sin(j*.9)*1.2),67-j*(X<70||!sola?1:0)*1.2,1,1)}
+ R("z",0,0,N,12);cenefa(1,0);R("z",0,97,N,11);cenefa(98,0)}
+function lee(){const d=x.getImageData(0,0,N,M).data;return(i,j)=>{const o=(j*N+i)*4;let b=0,m=1e9;const ve=new Set;for(let v=-2;v<3;v++)for(let u=-2;u<3;u++){const X=i+u,Y=j+v;if(X<0||Y<0||X>=N||Y>=M)continue;const n=(Y*N+X)*4,k=RGB.findIndex(q=>q[0]===d[n]&&q[1]===d[n+1]&&q[2]===d[n+2]);if(k>=0)ve.add(k)}RGB.forEach((q,k)=>{if(ve.size&&!ve.has(k))return;const e=(q[0]-d[o])**2+(q[1]-d[o+1])**2+(q[2]-d[o+2])**2;if(e<m){m=e;b=k}});return b}}
+const oscuro=(c,f)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,v*f))|0)})`;
+function punto(X,Y,k,i,j,al=1){const q=RGB[k],f=.92+.16*h(i,j),dx=(h(j,i)-.5)*1.2;g.globalAlpha=al;for(const s of[-1,1]){g.save();g.translate(X+CW/2+s*CW*.235+dx,Y+CH*.5);g.rotate(-s*.46);
+ g.fillStyle=oscuro(q,.42*f);g.beginPath();g.ellipse(0,1.1,CW*.30,CH*.80,0,0,7);g.fill();g.fillStyle=oscuro(q,(s<0?1.04:.86)*f);g.beginPath();g.ellipse(-.4,0,CW*.245,CH*.74,0,0,7);g.fill();
+ g.strokeStyle=oscuro(q,1.32*f);g.lineWidth=.8;g.globalAlpha=al*.55;for(let n=-1;n<2;n++){g.beginPath();g.moveTo(-1.8,n*3.4+1.8);g.lineTo(1.6,n*3.4-1.6);g.stroke()}g.globalAlpha=al;g.restore()}g.globalAlpha=1}
+// Estambre suelto: al destejerse conserva el rizo de las puntadas.
+function hebra(pts,k,gr=6){const q=RGB[k],tr=(w,col,dx=0,dy=0)=>{g.strokeStyle=col;g.lineWidth=w;g.lineJoin=g.lineCap="round";g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0]+dx,p[1]+dy):g.moveTo(p[0]+dx,p[1]+dy));g.stroke()};tr(gr+3,"rgba(30,20,40,.20)",6,9);tr(gr,oscuro(q,.55));tr(gr*.72,oscuro(q,1),-.6,-.8);tr(gr*.2,oscuro(q,1.35),-1.4,-1.6)}
+function rizo(p0,ang,largo,curva,k,sem,gr){const pts=[];let[X,Y]=p0,A=ang;for(let s=0;s<largo;s+=3){A+=curva(s)*3;X+=Math.cos(A)*3;Y+=Math.sin(A)*3;const w=Math.sin(s*.26+sem)*7;pts.push([X-Math.sin(A)*w,Y+Math.cos(A)*w])}hebra(pts,k,gr)}
+function mesa(col){g.fillStyle=col;g.fillRect(0,0,1920,1080);for(let i=0;i<5000;i++){g.fillStyle=`rgba(40,20,60,${.03*h(i)})`;g.fillRect(h(i,1)*1920,h(i,2)*1080,2+h(i,3)*30,1)}}
+document.fonts.load("40px 'Alfa Slab One'").then(()=>{
+ let vivo=()=>true;
+ if(E===0)cuarto(false);
+ if(E===1){cuarto(false);const borde=j=>104+Math.sin(j*.21)*5+ns(j*.8)*7-Math.max(0,j-66)*.25;vivo=(i,j)=>j<13||j>96?i<borde(j)+34+ns(j*2)*4:i<borde(j)}
+ if(E===2){R("l",0,0,N,M);R("m",0,0,N,3);R("z",0,3,N,11);cenefa(4,0);R("m",0,14,N,2);R("v",0,16,N,9);cenefa(16,1);
+  x.fillStyle=P.m;x.font="31px 'Alfa Slab One'";x.textAlign="center";const w=x.measureText("NOSTALGIA").width;x.setTransform(146/w,0,0,1.45,80,69);x.fillText("NOSTALGIA",0,0);x.setTransform(1,0,0,1,0,0);
+  R("v",0,79,N,9);cenefa(79,1);R("o",0,88,N,20);for(let i=0;i<N;i+=6)R("l",i,92,3,3);
+  const suelta=i=>103-Math.max(0,(i-84))**1.32*.40-ns(i*.55)*7;vivo=(i,j)=>j<Math.max(i>152?14:24,suelta(i))}
+ const col=lee();mesa(E===2?"#e7b7b0":"#cfd9e2");
+ // sombra del tejido
+ g.save();g.filter="blur(9px)";g.fillStyle="rgba(35,20,50,.42)";for(let j=0;j<M;j++){let i=0;while(i<N){if(!vivo(i,j)){i++;continue}let f=i;while(f<N&&vivo(f,j))f++;g.fillRect(i*CW+9,j*CH+13,(f-i)*CW,CH+1);i=f}}g.restore();
+ if(E===1){ // lo que quedó de la otra persona: hilos con sus colores que salen del cuadro
+  const ks=[4,0,3,3,7,3,3,7,1,1,3,2,6];ks.forEach((k,n)=>{const j=22+n*5.6;let e=N;while(e>0&&!vivo(e,Math.round(j)))e--;rizo([(e+1)*CW,j*CH],.1*(h(n)-.5),1100+h(n,2)*900,s=>Math.sin(s*.004+n*1.7)*.0052+Math.sin(s*.0017+n)*.0045,k,n,6.5)});
+ }
+ if(E===2){[1,1,5,5,1,2,0,0].forEach((k,n)=>{const i=92+n*8;let j=M-1;while(j>0&&!vivo(i,j))j--;rizo([i*CW,(j+1)*CH],1.4,520+h(n,5)*620,s=>Math.sin(s*.006+n*2.3)*.007+(h(n)-.5)*.0016,k,n,6.5)})}
+ for(let j=M-1;j>=0;j--)for(let i=0;i<N;i++)if(vivo(i,j))punto(i*CW,j*CH,col(i,j),i,j);
+ // puntadas del borde, ya flojas
+ if(E)for(let j=0;j<M;j++)for(let i=1;i<N-1;i++)if(vivo(i,j)&&(!vivo(i+1,j)||(j<M-1&&!vivo(i,j+1)))){const k=RGB[col(i,j)],X=(i+.9)*CW,Y=(j+.6)*CH;if(h(i,j)>.35){g.strokeStyle="rgba(30,20,40,.25)";g.lineWidth=6;g.beginPath();g.ellipse(X+6,Y+8,9,6,h(j),0,7);g.stroke();g.strokeStyle=oscuro(k,.55);g.lineWidth=6;g.beginPath();g.ellipse(X+2,Y+3,9,6,h(j),0,7);g.stroke();g.strokeStyle=oscuro(k,1);g.lineWidth=4;g.stroke()}}
+ document.title="LISTO"});
+</script>

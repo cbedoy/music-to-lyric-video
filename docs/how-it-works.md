@@ -9,7 +9,7 @@ flowchart TD
     E --> F{You approve<br/>the lyrics}
     F -- fix a line --> E
     F -- approved --> G[Interpret the song<br/>Claude]
-    G --> H{You choose<br/>style and idea}
+    G --> H{You choose a look<br/>from still images}
     H --> I[Write the scenes<br/>Claude]
     I --> J[Look at the frames and fix]
     J --> I
@@ -34,8 +34,18 @@ The result is `lyrics.json`, the only source of timing for the video. To correct
 
 The skill fills in `interpretation.md` for each song: theme, speaker, emotion by section, concrete images, the turn at the end, and what not to show. The three proposals come from there.
 
-There are two ways to draw:
+Each proposal is a look designed for that song. It lives in its own folder, `bocetos/NAME/`:
 
+- `arte.json` describes it: idea, material, layout, lettering, palette, light, camera and movement.
+- `mundo.js` draws it.
+
+`sketch` reads the description, compares it with your other songs and with the other proposals, and refuses a look that repeats the same material or any three traits. Then it draws still images on the real timeline of the song. When you choose, the video starts from that same code. See [Unique art](unique-art.md).
+
+The comparison reads words and colors. It can miss two descriptions that say the same thing with different words, so Claude also reads the list.
+
+There are three ways to draw:
+
+- **Own art**, the default, is one program per song. The words are part of the picture.
 - **Bedoy** is drawn for each song with one of three techniques: cut paper, night neon or a continuous canvas. The lettering is a separate layer. Each word spins in, phrases stack into blocks, and the camera follows them.
 - **Cine 3D, Pintura, Grabado and Tipografía** each bring an engine with its own camera, scenes and lettering. The words are part of the picture: neon, breath on glass, paint, torn paper. A song's shot list lives in `mundo.js`:
 
@@ -68,14 +78,15 @@ When a video is approved, `evidence` cuts a silent clip of up to five seconds an
 | `scripts/lyricvideo/` | Lyrics, timing, lettering, export and YouTube code |
 | `scripts/lyricvideo/estilos/` | The engines of the four extra styles |
 | `site/` | The public page and its gallery, listed in `evidence.json` |
-| `examples/` | The art code of three real videos in the Bedoy style |
+| `examples/` | The art code of three real videos in the Bedoy style, two looks for "Chicago", and the pages of the [unique art study](unique-art.md) |
 | `tests/` | Automated tests |
 | `~/ai/music-to-video/<song>/` | Your songs and videos, outside this repository |
 
 ## Known limits
 
 - It runs on Apple Silicon Macs only.
-- In the Bedoy style, the vertical version is drawn again by hand. The other four styles reuse the same movie.
+- In the Bedoy style, the vertical version is drawn again by hand. Own art and the other four styles reuse the same movie.
+- Own art takes more of your Claude usage than a ready-made style, because its code is written from zero.
 - A supplied lyric is timed as written. It is not compared with the published one.
 - The first word of a line can appear a little before it is sung. Correct it with `move`.
 - YouTube upload is written and tested in code, but has not been tried yet with a real account.

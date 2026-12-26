@@ -6,7 +6,7 @@ A Claude Code skill that turns a song into a lyric video. Every word appears whe
 
 All the art is drawn with code. No image or video generator is used unless you ask for one.
 
-![An engraved pair of eyes shooting red lightning while torn-paper words land one by one](site/images/style-grabado.webp)
+![Red lips on a station split-flap board; each letter of the lyrics flips into place](site/images/style-propio.webp)
 
 > I'm a musician who always wanted lyric videos for my own projects, but never had the time or found it simple enough. So I built this with Claude. [Read the full story](docs/why.md).
 
@@ -14,24 +14,42 @@ All the art is drawn with code. No image or video generator is used unless you a
 
 1. Takes an MP3, a WAV or a YouTube link. Lyrics are optional.
 2. Isolates the voice, detects the lyrics, compares them with the published ones on lrclib.net and times every word.
-3. Stops so you can approve the lyrics, then pick a style and a visual idea.
-4. Draws and animates the video in one of five styles.
+3. Stops so you can approve the lyrics, then shows you three looks designed for that song, as still images, so you can pick one.
+4. Draws and animates the video in the look you picked. No earlier song has it.
 5. Exports an MP4 with your signature and author metadata.
 6. Prepares the YouTube title, description, tags, subtitles and thumbnail. It uploads only if you ask.
 
-## One line, five styles
+## A new look for every song
+
+The first videos looked alike because they all came from the same few styles. Now each song gets its own art: what it is made of, how it is arranged, how the letters behave, its light and its camera.
+
+"Chicago" by Morfema is about someone who stays while the other person leaves for another city. Two looks the skill can propose for it, same song and same method:
+
+![Two proposals for one song: an X-ray with a city inside the lungs, and a station split-flap board that draws smoke, lips and a train](site/images/unique-art/chicago-proposals.jpg)
+
+The skill compares each proposal with your earlier songs and refuses one that repeats the same material, or three other traits. You always see the pictures before anything is animated.
+
+Before changing the skill we tried the idea on five songs, with still frames:
+
+[![Fifteen frames in five rows: magnetic liquid, knitted wool, a nautical chart, concrete and a packaged toy](site/images/unique-art/sheet.jpg)](docs/unique-art.md)
+
+Top to bottom: "Vicio" by Camilo Séptimo, "Nostalgia" by Technicolor Fabrics, "Náufrago" by Siddhartha, "Animals" by Architects and "Popular Monster" by Falling In Reverse. Fan-made images, not official, with no endorsement by the artists. [Read the study](docs/unique-art.md).
+
+## Five ready-made styles
+
+You can still ask for one by name, and the skill may suggest one when it is exactly what the song needs.
 
 The same moment of "Chicago" by Morfema, drawn five ways. The clips are silent.
 
 | | |
 |---|---|
-| **Bedoy** (default)<br>Flat figures, light and spinning letters<br>![Bedoy style](site/images/style-bedoy.webp) | **Cine 3D**<br>Night places with real light; words made of neon<br>![Cine 3D style](site/images/style-cine-3d.webp) |
+| **Bedoy**<br>Flat figures, light and spinning letters<br>![Bedoy style](site/images/style-bedoy.webp) | **Cine 3D**<br>Night places with real light; words made of neon<br>![Cine 3D style](site/images/style-cine-3d.webp) |
 | **Pintura**<br>Thick oil brushstrokes; painted words<br>![Pintura style](site/images/style-pintura.webp) | **Grabado**<br>Ink, torn paper and cut-out words<br>![Grabado style](site/images/style-grabado.webp) |
 | **Tipografía**<br>No drawings: words fill the frame<br>![Tipografía style](site/images/style-tipografia.webp) | |
 
 ### Portrait too
 
-Every style works in 1920×1080 and in 1080×1920, for Shorts, Reels and TikTok. Portrait is composed again, not cropped: the camera, the drawing and the rows of the lyrics change, and the area the apps cover with their buttons stays free. Ask Claude for "a vertical version too".
+Every look works in 1920×1080 and in 1080×1920, for Shorts, Reels and TikTok. Portrait is composed again, not cropped: the camera, the drawing and the rows of the lyrics change, and the area the apps cover with their buttons stays free. Ask Claude for "a vertical version too".
 
 ![Four portrait frames of "Chicago", in Grabado, Cine 3D, Pintura and Tipografía](site/images/portrait.webp)
 
@@ -131,6 +149,7 @@ The code was written with Claude and directed by Carlos Cervantes Bedoy.
 
 - [Why this skill exists](docs/why.md): the story, the principles and what it is not
 - [How it works](docs/how-it-works.md): from the song to the finished file, and known limits
+- [Unique art](docs/unique-art.md): how each song gets its own look, and the study behind it
 - [`SKILL.md`](SKILL.md) and [`references/`](references/): the instructions Claude follows, in Spanish
 
 ## Tests
