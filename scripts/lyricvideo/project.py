@@ -28,7 +28,7 @@ class Project:
 
     @classmethod
     def load(cls, root) -> "Project":
-        root = Path(root).expanduser()
+        root = Path(root).expanduser().resolve()
         path = root / "project.json"
         if not path.is_file():
             raise UserError(f"{root} no es una canción preparada. Corre primero: music-to-lyric-video ingest CANCION")

@@ -125,3 +125,8 @@ def test_a_drawing_error_is_reported_with_its_second(project, tmp_path):  # noqa
     with pytest.raises(SystemExit, match=r"segundo 2\b.*noexiste"):
         film.write(folder)
         jumps(folder / "compositions/mundo.html", 4)
+
+
+def test_a_project_opened_with_a_relative_path_gets_a_full_one(project, monkeypatch):  # noqa: F811
+    monkeypatch.chdir(project.root)
+    assert Project.load(".").root == project.root.resolve()
