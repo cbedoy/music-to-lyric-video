@@ -1,0 +1,30 @@
+{
+  "mode": "kinetic",
+  "font": "Nunito",
+  "weight": 900,
+  "sung": "#fff4fa",
+  "sections": {},
+  "accent": "#f2ffff",
+  "under": "rgba(6,4,20,0.75)",
+  "spin": 75,
+  "cut": 0,
+  "turn": true,
+  "strong": [],
+  "breaks": [],
+  "area": [
+    0,
+    2,
+    100,
+    61
+  ],
+  "size": 84,
+  "color": "rgba(255,255,255,0.62)",
+  "shadow": "0 2px 14px rgba(0,0,0,0.6)",
+  "align": "center",
+  "y": 80,
+  "uppercase": false,
+  "glow": [
+    "#ff3d81",
+    "#2de2e6"
+  ]
+}

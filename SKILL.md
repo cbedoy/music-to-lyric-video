@@ -1,6 +1,6 @@
 ---
 name: lyric-video
-description: Use when the user wants a lyric video, karaoke video or video con letra for a song, gives an MP3, WAV or YouTube link to turn into a video, or wants to fix the lyrics, timing, art, signature or export of one. Triggers include "hazme un lyric video", "video con la letra de esta canción", "karaoke de esta rola", "la letra va desfasada", "hazlo vertical". Not for only downloading audio (yt-down).
+description: Use when the user wants a lyric video, karaoke video or video con letra for a song, gives an MP3, WAV or YouTube link to turn into a video, or wants to fix the lyrics, timing, art, signature or export of one, or upload it to YouTube. Triggers include "hazme un lyric video", "video con la letra de esta canción", "karaoke de esta rola", "la letra va desfasada", "hazlo vertical", "súbelo a YouTube". Not for only downloading audio (yt-down).
 ---
 
 # lyric-video
@@ -22,11 +22,15 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 | 3 | Buscar dudas | `lv check PROYECTO` |
 | 4 | **PARADA 1: letra** | `lv approve PROYECTO` cuando la persona la dé por buena |
 | 5 | Interpretar | `references/interpretation.md` |
-| 6 | **PARADA 2: idea visual** | tres propuestas en palabras; la persona elige |
+| 6 | **PARADA 2: idea visual** | tres propuestas en palabras; la persona elige y puede combinar |
 | 7 | Crear el video, con la firma | `lv video PROYECTO` (`--vertical` para 1080×1920) |
-| 8 | Hacer el arte | `references/art.md`, `lv art PROYECTO` |
-| 9 | Revisar | `lv hf check --json` y `lv hf snapshot --at ...` dentro de `video/` |
-| 10 | Exportar con los datos del autor | `lv export PROYECTO` |
+| 8 | Hacer el arte | `references/art.md` y su ejemplo en `examples/`; luego `lv art PROYECTO` |
+| 9 | Revisar y corregir, las vueltas que hagan falta | `lv look PROYECTO --at 3,12.5,40` y, dentro de `video/`, `lv hf check --json` |
+| 10 | Exportar con los datos del autor | `lv export PROYECTO`, como tarea de fondo |
+| 11 | Revisar el MP4, abrirlo y entregarlo | `lv look PROYECTO --final` |
+| 12 | Subir a YouTube, solo si lo pide | `references/youtube.md` |
+
+Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpretation.md` y `video/arte/`.
 
 ### Letra (pasos 2 a 4)
 
@@ -37,6 +41,14 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 - Las correcciones van en `lyrics.txt`; luego `lv lyrics PROYECTO` ajusta solo lo que cambió. Formato: `references/lyrics-format.md`.
 - `video`, `captions` y `export` se niegan sin letra aprobada. Cualquier cambio en la letra pide aprobarla otra vez.
 - Si la persona pidió no detenerse, aprueba tú y enumera al final cada línea dudosa con su minuto.
+
+### Paradas
+
+Junta la 1 y la 2 en un solo mensaje cuando la letra tenga pocas dudas, y termina con una sola pregunta. Si la persona responde la idea y no objeta la letra, está aprobada. Si aclara de qué habla la canción, corrige `interpretation.md` antes de dibujar: su lectura manda sobre la tuya.
+
+### Entrega
+
+Da la ruta del MP4, qué se ve en dos o tres frases y los minutos dudosos de la letra. Di que no puedes oír el video: la sincronía la confirma la persona.
 
 ### Créditos
 
@@ -49,6 +61,7 @@ Todo se hace con código, sin costo. Imágenes con IA (Higgsfield) solo si las p
 | Clave | Qué cambia |
 |---|---|
 | `font`, `sung`, `accent`, `under` | fuente, color, color de la palabra clave, sombra |
+| `glow` | `[normal, clave]`: tubos de neón; pide `font` Nunito y `cut` 0 |
 | `spin` | giro de entrada: ~40 canción suave, ~70 normal, ~120 agresiva |
 | `cut` | irregularidad de las letras; 0 las deja rectas |
 | `turn` | si el mundo gira 90° o 180° entre frases |
@@ -71,6 +84,7 @@ YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la pers
 | Es instrumental | Avisa y ofrece un video sin letra: `lv lyrics PROYECTO --instrumental` |
 | Se oye voz sin letra en un tramo | Suele ser un coro o un «oh» que no está publicado: pregunta si va |
 | Una frase entra tarde o temprano | Revisa ese minuto en `review.html`; si toda la canción va corrida, la letra publicada es de otra versión: `--detect --offline` |
+| `lv art` avisa de un «Brinco» | Una figura salta entre dos cuadros: revisa los tiempos de `escena(t)` en ese segundo |
 | El render se cancela solo | Se cerró la terminal que lo lanzó: córrelo como tarea de fondo del harness, sin `nohup` ni `&` |
 
 La primera vez que el video use música ajena, avisa que publicarlo puede traer reclamos de derechos.

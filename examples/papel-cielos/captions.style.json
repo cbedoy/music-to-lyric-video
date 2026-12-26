@@ -1,0 +1,17 @@
+{
+  "mode": "kinetic",
+  "font": "Archivo Black",
+  "weight": 400,
+  "sung": "#fbf3e2",
+  "accent": "#ffc95c",
+  "under": "rgba(13,20,46,0.62)",
+  "spin": 65,
+  "cut": 2.4,
+  "turn": true,
+  "area": [
+    0,
+    2,
+    100,
+    78
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "mode": "kinetic",
+  "font": "Archivo Black",
+  "weight": 400,
+  "sung": "#fbf0dc",
+  "sections": {},
+  "accent": "#ffc24b",
+  "under": "rgba(20,16,44,0.72)",
+  "spin": 45,
+  "cut": 1.6,
+  "turn": true,
+  "strong": [],
+  "breaks": [],
+  "glow": [],
+  "area": [
+    0,
+    3,
+    100,
+    50
+  ],
+  "size": 84,
+  "color": "rgba(255,255,255,0.62)",
+  "shadow": "0 2px 14px rgba(0,0,0,0.6)",
+  "align": "center",
+  "y": 80,
+  "uppercase": false
+}

@@ -153,6 +153,53 @@ def cmd_captions(args) -> None:
     print(write_captions(project, args.vertical))
 
 
+def cmd_look(args) -> None:
+    from .look import look
+
+    try:
+        times = [float(t) for t in args.at.split(",")] if args.at else None
+    except ValueError as error:
+        raise UserError("--at lleva segundos separados por comas: 3,12.5,40") from error
+    image, told = look(Project.load(args.project), times, args.vertical, args.final)
+    print(image)
+    for key, value in told.items():
+        print(f"  {key}: {value}")
+
+
+def cmd_tempo(args) -> None:
+    from .rhythm import tempo
+
+    project = Project.load(args.project)
+    try:
+        beat, first = tempo(project.song, args.start, min(args.end or project.data["duration"], project.data["duration"]))
+    except ValueError as error:
+        raise UserError(str(error)) from error
+    print(f"Un tiempo dura {beat} s ({60 / beat:.1f} por minuto); el primero cae en {first} s")
+
+
+def cmd_youtube(args) -> None:
+    from .youtube import prepare, upload
+
+    project = Project.load(args.project)
+    if args.upload:
+        url, problems = upload(project, args.vertical)
+        print(url)
+        for problem in problems:
+            print(f"Aviso: {problem}. Repite el mismo comando para completar lo que falta.")
+        return
+    info = prepare(project, args.vertical, privacy=args.privacy, cover=args.cover)
+    print(f"Video: {info['video']}\nTítulo: {info['title']}\nPrivacidad: {info['privacy']}\n"
+          f"Hecho para niños: {'sí' if info['made_for_kids'] else 'no'}\nEtiquetas: {', '.join(info['tags'])}\n\n{info['description']}\n\n"
+          f"Revisa la miniatura, los subtítulos y video.json en {info['folder']}\nTodavía no se sube nada: falta --upload")
+
+
+def cmd_youtube_login(args) -> None:
+    from .youtube import login
+
+    login()
+    print("Cuenta de YouTube conectada")
+
+
 def cmd_download_models(args) -> None:
     from . import engine
 
@@ -202,6 +249,30 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("project", type=Path)
         p.add_argument("--vertical", action="store_true", help="1080x1920")
         p.set_defaults(run=run)
+
+    p = commands.add_parser("look", help="una hoja de cuadros para revisar; con --final, del MP4 exportado y con sus datos")
+    p.add_argument("project", type=Path)
+    p.add_argument("--at", help="segundos separados por comas; sin esto, 24 repartidos")
+    p.add_argument("--vertical", action="store_true")
+    p.add_argument("--final", action="store_true")
+    p.set_defaults(run=cmd_look)
+
+    p = commands.add_parser("tempo", help="mide el ritmo de un tramo de la canción")
+    p.add_argument("project", type=Path)
+    p.add_argument("--start", type=float, default=0)
+    p.add_argument("--end", type=float)
+    p.set_defaults(run=cmd_tempo)
+
+    p = commands.add_parser("youtube", help="prepara los datos para YouTube; con --upload, sube el video")
+    p.add_argument("project", type=Path)
+    p.add_argument("--vertical", action="store_true", help="sube la versión 1080x1920")
+    p.add_argument("--privacy", choices=("private", "unlisted", "public"), help="private si no se dice otra cosa")
+    p.add_argument("--cover", type=float, help="segundo del video para la miniatura")
+    p.add_argument("--upload", action="store_true", help="sube lo ya revisado; solo con el sí de la persona")
+    p.set_defaults(run=cmd_youtube)
+
+    p = commands.add_parser("youtube-login", help="conecta la cuenta de YouTube; lo corre la persona")
+    p.set_defaults(run=cmd_youtube_login)
 
     p = commands.add_parser("download-models")
     p.add_argument("model", nargs="?", default="large-v3-turbo")

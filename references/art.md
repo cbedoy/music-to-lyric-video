@@ -11,6 +11,16 @@ Antes de empezar, lee la skill `hyperframes` y sus `references/types/music.md` y
 - Una escena entra antes de la primera palabra que le toca, no a la mitad.
 - La esquina inferior derecha es de la firma.
 
+## Técnicas y ejemplos
+
+Tres videos terminados marcan el nivel esperado. Lee completo el más cercano a la idea elegida antes de escribir el tuyo; reutiliza su forma de trabajar, no su historia.
+
+| Técnica | Ejemplo | Sirve para |
+|---|---|---|
+| Papel recortado, `lyricvideo.paper` | `examples/papel-cielos/` | cuento, ternura, sueños; escenas separadas |
+| Neón de noche, `lyricvideo.neon` | `examples/neon-ciudad/` | ciudad, deseo, energía; escenas al golpe de la batería |
+| Lienzo continuo, `lyricvideo.lienzo` | `examples/lienzo-al-pasar/` | una sola toma que se transforma; figuras que caminan y bailan; línea que vibra con el audio |
+
 ## Dónde va
 
 `video/arte/build.py` genera las escenas y `lv art PROYECTO` lo corre. `publish()` las monta bajo la letra y no toca lo demás. Cambia `build.py`, nunca el HTML generado.
@@ -37,9 +47,42 @@ publish(Path(__file__).resolve().parents[1], [noche])
 - Las escenas vecinas se enciman unos 0.6 s para que la hoja nueva tape a la anterior.
 - Para vertical, llama `canvas(1080, 1920)` antes de crear escenas y recompón: no es un recorte del horizontal.
 
+## Neón
+
+`lyricvideo.neon` trae `skyline`, `tower`, `sign`, `window`, `traffic`, `walker`, `kneeling`, `seated`, `candle`, `sky` y `glow`. `pulse(escena, id, golpes, bajo, alto, dur)` hace latir algo en los segundos que da `rhythm.hits(canción, inicio, fin, separación)`.
+
+## Lienzo continuo
+
+`build.py` solo monta la película; el dibujo va en `mundo.js`, con `escena(t)` (dónde está todo en el segundo `t`) y `dibuja(t)` (lo pinta). `lv tempo PROYECTO` da el tiempo y el primer golpe para `beat(t)`.
+
+```python
+from pathlib import Path
+from lyricvideo.lienzo import World, publish
+aqui = Path(__file__).resolve().parent
+publish(aqui.parent, [World("mundo", 0, 226.77, aqui / "mundo.js", titles=[{"text": "TÍTULO", "top": 215, "size": 190, "in": .7, "out": 3.9}])])
+```
+
+`lienzo.js` ya está cargado antes de tu `mundo.js`:
+
+- **Tiempo:** `key(t, [[segundo, valor], ...])`, `ramp(t, a, b)`, `hump(t, a, b, c, d)` (sube, se queda, baja). Nada de `Math.random` ni estado entre cuadros: usa `rnd(n)` y `noise(x)`.
+- **Sonido:** `escucha(t, voz)` al empezar `dibuja`, luego `cuerda(x, t, semilla)` da la línea que vibra; `nivel(MIX, t)` y `nivel(VOZ, t)` dan la fuerza.
+- **Cuerpos:** poses `parado`, `camina(beat)`, `sentado`, `baile(beat)`, `abrazoSolo(beat)`, `pareja`; se mezclan con `junta(a, b, f)` y se dibujan con `cuerpo(ctx, pose, otra)`. Unidad: la estatura; pies en 0.
+- **Luz:** `lineasDeLuz(e)` y luego `deLuz(e, pinta, alfa)` convierten una silueta en líneas brillantes; `estela` deja el rastro.
+- **Color:** `paleta(HORA, h)` mezcla paletas; `css`, `mix`, `hex`. `flor`, `traza`, `grano` completan.
+
+Quien camina avanza `estatura * .38` por paso y un paso dura un tiempo: mueve el suelo a esa velocidad o los pies patinan. Una figura parada no cambia de `x`.
+
 ## Revisar
 
-Con `lv hf snapshot --at` mira al menos dos cuadros por escena, más los cambios de escena y cada instrumental. Busca: letra que no se lee, figura tapada por la letra, orillas de una pieza asomadas y elementos fuera de cuadro. `lv hf check --json` debe dar `ok: true`. Después de exportar, saca una hoja de cuadros del MP4 y revísala igual.
+Con `lv look PROYECTO --at 3,12.5,40` mira al menos dos cuadros por escena, más los cambios de escena y cada instrumental. Busca: letra que no se lee, figura tapada por la letra, orillas de una pieza asomadas y elementos fuera de cuadro. `lv hf check --json` debe dar `ok: true`. Después de exportar, `lv look PROYECTO --final` hace lo mismo con el MP4 y muestra sus datos.
+
+La primera versión nunca es la buena. Errores que ya salieron:
+
+- Sol, luna o halo claro detrás de la letra: bájalo, enrojécelo o muévelo.
+- Figuras de luz delante de algo claro: se pierden. Oscurece el fondo.
+- Rodillas siempre dobladas, faldas que nadie pidió, pies que patinan.
+- La firma grande de los últimos 7 s ocupa la parte baja al centro: sube la escena final.
+- Una imagen que se puede leer mal. Mira cada cuadro como alguien que no conoce la idea; en una canción de duelo, una figura colgando de un hilo no se deja aunque se vea bonita.
 
 ## Imágenes con IA
 
