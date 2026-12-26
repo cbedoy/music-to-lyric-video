@@ -56,8 +56,8 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
     .sign > div {{ position: absolute; display: flex; align-items: center; background: rgba(12, 14, 30, 0.72); white-space: nowrap; }}
     .sign b {{ font-weight: 400; font-size: 1.45em; line-height: 1; word-spacing: -0.12em; }}
     .sign i {{ font-style: normal; font-size: 0.72em; opacity: 0.85; }}
-    .small > div {{ right: 2.2%; bottom: 2.6%; gap: 0.5em; padding: 0.42em 0.8em; border-radius: 2em; font-size: {small}px; }}
-    .end > div {{ left: 6%; right: 6%; bottom: {4 if width > height else 9}%; margin: auto; width: fit-content; max-width: 88%; flex-direction: {'row' if width > height else 'column'};
+    .small > div {{ {'right: 2.2%; bottom: 2.6%' if width > height else 'left: 5%; bottom: 20.5%'}; gap: 0.5em; padding: 0.42em 0.8em; border-radius: 2em; font-size: {small}px; }}
+    .end > div {{ left: 6%; right: 6%; bottom: {4 if width > height else 22}%; margin: auto; width: fit-content; max-width: 88%; flex-direction: {'row' if width > height else 'column'};
       gap: 0.5em; padding: 0.5em 0.9em; border-radius: 0.6em; font-size: {big}px; text-align: center; white-space: normal; }}
   </style>
   <div id="root" data-composition-id="signature" data-width="{width}" data-height="{height}">
