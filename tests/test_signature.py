@@ -7,7 +7,7 @@ from test_captions import fake_init, project  # noqa: F401
 
 from lyricvideo.approval import approve, require_approved
 from lyricvideo.project import UserError
-from lyricvideo.signature import export, load_signature, metadata
+from lyricvideo.signature import export, load_signature, metadata, write_signature
 from lyricvideo.video import create_video
 
 SIGN = {"text": "Hecho con Amor por Ana Ñ", "emojis": "🇲🇽 🌶️", "author": "Ana Ñ", "links": {"GitHub": "https://g.test/ana"}}
@@ -17,8 +17,17 @@ def test_every_video_is_signed(project):  # noqa: F811
     folder = create_video(project, vertical=False, run=fake_init)
     page = (folder / "compositions/signature.html").read_text()
     sign = load_signature()
-    assert sign["text"] in page and "🇲🇽" in page and "🌶️" in page
+    assert sign["text"] in page and sign["emojis"] in page
     assert (folder / "index.html").read_text().count('<div id="signature"') == 1
+
+
+def test_an_emoji_can_go_inside_the_text(project):  # noqa: F811
+    sign = {**SIGN, "text": "Made by 🌮 Ana", "emojis": ""}
+    folder = create_video(project, vertical=False, run=fake_init)
+    write_signature(project, folder, (1920, 1080), sign)
+    page = (folder / "compositions/signature.html").read_text()
+    assert "<span>Made by 🌮 Ana</span>" in page and "<b></b>" not in page
+    assert metadata(project, sign)["comment"].startswith("Made by 🌮 Ana | ")
 
 
 def test_signature_is_added_once_to_a_video_that_already_had_art(project):  # noqa: F811

@@ -64,7 +64,7 @@ def _describe(project: Project, name: str, artist: str, track: str, sign: dict) 
     parts = [f"{name} (Lyric Video)",
              about.read_text(encoding="utf-8").strip() if about.exists() else "",
              f"🎧 Canción original: https://youtu.be/{source[1]}" if source else "",
-             f"{sign['text']} {sign['emojis']}\n" + "\n".join(f"{k}: {v}" for k, v in sign["links"].items()),
+             f"{sign['text']} {sign['emojis']}".strip() + "\n" + "\n".join(f"{k}: {v}" for k, v in sign["links"].items()),
              f"🛠️ {sign['made_with']}" if sign.get("made_with") else "",
              f"Música y letra: {artist or 'sus autores'}. Todos los derechos de la canción son de sus titulares.\n"
              f"Video, animación y arte: {sign['author']}. Video hecho por un fan, sin relación oficial con el artista.",

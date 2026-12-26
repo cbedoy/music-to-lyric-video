@@ -83,7 +83,7 @@ Esto es para Bedoy. Los otros estilos dibujan su propia letra dentro del arte (`
 
 ## Firma y datos del autor
 
-`signature.json` guarda el texto, los emojis, el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s, solo si la letra termina al menos 1.5 s antes de ese tramo. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
+`signature.json` guarda el texto (puede llevar un emoji en medio), los emojis del final (o vacío), el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s, solo si la letra termina al menos 1.5 s antes de ese tramo. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
 
 YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la persona poner los enlaces en la descripción.
 

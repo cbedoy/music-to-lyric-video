@@ -26,10 +26,10 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
     sung = max((line["end"] for line in doc["lines"]), default=0)
     card = length - CARD if length - CARD > sung + 1.5 else None
     small, big = round(min(width, height) * .028), round(min(width, height) * .046)
-    text, emojis = escape(sign["text"]), escape(sign["emojis"])
+    text, emojis = escape(sign["text"]), f"<b>{escape(sign['emojis'])}</b>" if sign["emojis"] else ""
     closing = f"""
     <div id="sign-end" class="clip sign end" data-start="{card:.3f}" data-duration="{length - card:.3f}" data-track-index="71">
-      <div id="sign-end-in"><b>{emojis}</b><span>{text}</span></div>
+      <div id="sign-end-in">{emojis}<span>{text}</span></div>
     </div>""" if card else ""
     moves = f"""
     tl.to("#sign-in", {{ opacity: 0, duration: 0.4 }}, {card - .5:.3f});
@@ -47,7 +47,7 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
   </style>
   <div id="root" data-composition-id="signature" data-width="{width}" data-height="{height}">
     <div id="sign" class="clip sign small" data-start="0" data-duration="{card or length:.3f}" data-track-index="70">
-      <div id="sign-in"><span>{text}</span><b>{emojis}</b></div>
+      <div id="sign-in"><span>{text}</span>{emojis}</div>
     </div>{closing}
   </div>
   <script>
@@ -70,7 +70,7 @@ def metadata(project: Project, sign: dict) -> dict:
     guessed = guess_song(project.data["title"])
     artist, track = project.data.get("artist", guessed[0]), project.data.get("track", guessed[1])
     links = " | ".join(f"{name}: {url}" for name, url in sign["links"].items())
-    credit = f"{sign['text']} {sign['emojis']} | {links}"
+    credit = f"{sign['text']} {sign['emojis']}".strip() + f" | {links}"
     return {
         "title": f"{track} (Lyric Video)", "artist": artist, "album_artist": sign["author"],
         "comment": credit, "description": credit, "genre": "Lyric Video",
