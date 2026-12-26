@@ -207,3 +207,13 @@ def test_a_phrase_split_only_by_length_stays_in_one_shot():
 
 def test_quotes_are_not_shown_on_screen():
     assert build_kinetic(make_doc([[("“Perdón”,", 1, 1.5, .9), ('"ya"', 1.5, 2, .9)]]), {}, HD).count("&quot;") == 0
+
+
+def test_vertical_lyrics_never_cover_the_signature_or_the_app_buttons():
+    long = make_doc([spread("para en tu mente siempre estar"), spread("con el de alguien más", 9)])
+    for shot in plan(long, DEFAULT_STYLE, TALL):
+        for stop, box in ((s, b) for s in camera_path(shot, TALL)[-1:] for b in shot["blocks"][-1]):
+            assert all(.05 * 1920 < y < .76 * 1920 for _, y in on_screen(box, stop, TALL))
+    # una zona elegida a mano manda, y en horizontal nada cambia
+    assert plan(long, {**DEFAULT_STYLE, "area": [0, 0, 100, 60]}, TALL)[0]["area"] == [0, 0, 100, 60]
+    assert plan(long, DEFAULT_STYLE, HD)[0]["area"] == [0, 0, 100, 100]

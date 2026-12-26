@@ -47,7 +47,7 @@ publish(Path(__file__).resolve().parents[1], [noche])
 - `group` devuelve el id animable y el dibujo ya colocado: mueve el id, nunca agregues `transform` a mano a lo que se anima.
 - `anim` da el estado inicial y final; `to` sigue desde donde quedó. Dos movimientos del mismo elemento no deben encimarse.
 - Las escenas vecinas se enciman unos 0.6 s para que la hoja nueva tape a la anterior.
-- Para vertical, llama `canvas(1080, 1920)` antes de crear escenas y recompón: no es un recorte del horizontal.
+- Para vertical, llama `canvas(1080, 1920)` antes de crear escenas y recompón: no es un recorte del horizontal. Deja libre el quinto de abajo y la orilla derecha, que tapan los botones de Shorts, Reels y TikTok; la letra ya se queda entre 8 y 78 % de la altura.
 
 ## Neón
 

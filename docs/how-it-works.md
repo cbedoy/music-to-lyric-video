@@ -75,7 +75,7 @@ When a video is approved, `evidence` cuts a silent clip of up to five seconds an
 ## Known limits
 
 - It runs on Apple Silicon Macs only.
-- Vertical video works only in the Bedoy style.
+- In the Bedoy style, the vertical version is drawn again by hand. The other four styles reuse the same movie.
 - A supplied lyric is timed as written. It is not compared with the published one.
 - The first word of a line can appear a little before it is sung. Correct it with `move`.
 - YouTube upload is written and tested in code, but has not been tried yet with a real account.

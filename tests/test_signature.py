@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from types import SimpleNamespace
 
@@ -146,3 +147,12 @@ def test_the_skill_author_is_not_credited_twice(project):  # noqa: F811
     folder = create_video(project, vertical=False, run=fake_init)
     assert CREDIT not in (folder / "compositions/signature.html").read_text()
     assert MADE_WITH not in metadata(project, load_signature())["comment"]
+
+
+def test_in_vertical_the_signature_stays_clear_of_the_app_buttons(project):  # noqa: F811
+    folder = create_video(project, vertical=True, run=fake_init)
+    page = (folder / "compositions/signature.html").read_text()
+    # Shorts, Reels y TikTok tapan el quinto de abajo y la orilla derecha
+    small, end = re.search(r"\.small > div \{([^}]*)", page)[1], re.search(r"\.end > div \{([^}]*)", page)[1]
+    assert "left:" in small and "right:" not in small
+    assert all(float(re.search(r"bottom: ([\d.]+)%", css)[1]) >= 20 for css in (small, end))

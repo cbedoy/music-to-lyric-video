@@ -162,7 +162,7 @@ def cmd_sample(args) -> None:
         find(name)
     made = []
     for name in names:
-        made.append(sample(project, name, args.start, args.length))
+        made.append(sample(project, name, args.start, args.length, vertical=args.vertical))
         print(made[-1], flush=True)
     print(f"Hoja, un renglón por estilo: {compare(project, made, args.length)}")
 
@@ -313,6 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--style", default="todos", help="nombres separados por comas; sin esto, todos los que no se dibujan a mano")
     p.add_argument("--start", type=float, required=True)
     p.add_argument("--length", type=float, default=20)
+    p.add_argument("--vertical", action="store_true", help="1080x1920")
     p.set_defaults(run=cmd_sample)
 
     p = commands.add_parser("move", help="corrige a mano cuándo empieza (y termina) una frase")

@@ -95,6 +95,9 @@ def _block(words: list[dict], strong: list[bool], style: dict, shape: tuple) -> 
     return boxes, shape[0], y
 
 
+FULL, TALL_AREA = [0, 0, 100, 100], [0, 8, 100, 78]      # en vertical, abajo van la firma y los botones de Shorts, Reels y TikTok
+
+
 def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
     """Tomas: cada una trae bloques que comparten espacio y cámara."""
     style = {"font": "Archivo Black", **style}
@@ -111,12 +114,15 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
             held = [w["end"] - w["start"] if len(w["text"]) > 2 else 0 for w in group]
             strong[held.index(max(held))] = max(held) > max(.9, 1.6 * typical)
         look = {**style, **style.get("sections", {}).get(group[0]["section"], {})}
+        area = look.get("area", FULL)
+        if area == FULL and size[1] > size[0]:
+            area = TALL_AREA
         block, width, height = _block(group, strong, look, shape)
         shot = shots[-1] if shots else None
         gap = group[0]["start"] - shot["words"][-1]["end"] if shot else SHOT_GAP
         # Una frase partida solo por larga no cambia de toma a la mitad.
         same_line = shot and group[0]["id"][:4] == shot["words"][-1]["id"][:4]
-        same_area = shot and shot["area"] == look.get("area", [0, 0, 100, 100])
+        same_area = shot and shot["area"] == area
         if same_area and gap < SHOT_GAP and (len(shot["blocks"]) < 2 or same_line and len(shot["blocks"]) < 4):
             before = shot["frame"]
             turn = TURNS[len(shots) % len(TURNS)] if look.get("turn", True) else 0
@@ -126,7 +132,7 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
                      "y": before["y"] + far * math.cos(math.radians(angle)), "angle": angle, "w": width, "h": height}
         else:
             frame = {"x": 0, "y": 0, "angle": 0, "w": width, "h": height}
-            shot = {"blocks": [], "words": [], "area": look.get("area", [0, 0, 100, 100])}
+            shot = {"blocks": [], "words": [], "area": area}
             shots.append(shot)
         cos, sin = math.cos(math.radians(frame["angle"])), math.sin(math.radians(frame["angle"]))
         for b in block:

@@ -14,7 +14,7 @@ Todos se hacen con código en la computadora de la persona: no gastan créditos.
 
 `lv style PROYECTO` los muestra y `lv style PROYECTO pintura` elige uno, antes de `lv video`. Para verlos con la canción misma:
 
-`lv sample PROYECTO --start 43 --length 20 --style cine-3d,pintura` exporta cada fragmento en `muestras/<estilo>.mp4` y una hoja `muestras/comparacion.jpg` con un renglón por estilo. Sin `--style` hace los cuatro que no se dibujan a mano. `bedoy` solo tiene muestra si ese video ya se exportó. Elige un tramo que incluya la frase más fuerte. Córrelo como tarea de fondo: tarda alrededor de un minuto por cada 20 s y estilo.
+`lv sample PROYECTO --start 43 --length 20 --style cine-3d,pintura` exporta cada fragmento en `muestras/<estilo>.mp4` y una hoja `muestras/comparacion.jpg` con un renglón por estilo. Sin `--style` hace los cuatro que no se dibujan a mano. `bedoy` solo tiene muestra si ese video ya se exportó. Elige un tramo que incluya la frase más fuerte. Con `--vertical` salen en 1080×1920, como `muestras/<estilo>-vertical.mp4`. Córrelo como tarea de fondo: tarda alrededor de un minuto por cada 20 s y estilo.
 
 ## Hacer el video en un estilo con letra propia
 
@@ -74,7 +74,15 @@ Lee antes `scripts/lyricvideo/estilos/motor.js` y el `.js` del estilo.
 - **tipografia:** `ESCENAS.x = (t, f, o) => {}` dibuja la frase `f` en `g`. `muro` reparte las palabras, `ajusta` estira una a su caja, `entra(t, palabra)` da su entrada y `pulso(t)` la fuerza de la música.
 - **cine-3d y grabado:** sus escenas son sombreadores (GLSL). `camara: k => ({ uRo, uLook, uF })` en una toma cambia el encuadre de `cine-3d`, y `luz` su exposición; `sitio: [x, y, ancho, alto]` mueve los recortes de `grabado`. Para un lugar nuevo copia el `.js` del estilo junto a `mundo.js` y pásalo con `Film(..., kit=aqui / "cine-propio.js")`.
 
-Los cuatro están hechos para 1920×1080. En vertical (`--vertical`) se deforman: avisa antes de ofrecerlo; solo Bedoy trae soporte, con `canvas(1080, 1920)`.
+## Vertical
+
+Los cinco estilos salen también en 1080×1920, para Shorts, Reels y TikTok. En los cuatro con letra propia, la misma película sirve para los dos formatos: `lv video PROYECTO --vertical` copia `video/arte/` a `video-vertical/arte/` la primera vez, y desde ahí cada una se edita aparte. Todos los comandos siguientes llevan `--vertical`.
+
+- El encuadre pensado para el horizontal (`cam`, `sitio`, `caja`, `letra`, `camara`) se ignora en vertical y manda el del estilo. Para cambiarlo en una toma, sin afectar el horizontal: `alto: { cam: [0, .4, .5], sitio: [.06, .1, .88, .25] }`. En `alto` cabe cualquier otra opción de la toma.
+- La letra va arriba y el dibujo en medio. No pongas nada importante en el quinto de abajo ni en la orilla derecha: ahí van los botones de las aplicaciones. La firma ya queda arriba de ellos.
+- Una escena propia de `pintura` se recorta por el centro; `alto: { marco: [acercamiento, x, y] }` elige qué parte del boceto de 960×540 se ve. En `tipografia` usa `W` y `H`, nunca medidas fijas. Una copia propia de un `.js` de estilo hecha antes de este soporte no lo trae.
+- Bedoy se dibuja aparte: `canvas(1080, 1920)` y otra composición, `references/art.md`.
+- Revisa el video completo con `lv look PROYECTO --vertical`: los dos formatos fallan en lugares distintos.
 
 ## Revisar
 

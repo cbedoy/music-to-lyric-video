@@ -1,5 +1,6 @@
 """Estilos visuales: el de la casa (Bedoy) y los que traen su propia letra, cámara y escenas. Ver references/styles.md."""
 import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -78,7 +79,7 @@ class Film(World):
         if "scenes" not in self.kit:
             raise UserError("El estilo Bedoy se dibuja con lyricvideo.paper, neon o lienzo: ver references/art.md")
         self.doc = json.loads((self.project / "lyrics.json").read_text(encoding="utf-8"))
-        size = (1080, 1920) if Path(movie).resolve().parents[1].name == "video-vertical" else (1920, 1080)
+        size = (1080, 1920) if Path(movie).resolve().parents[1].name.endswith("-vertical") else (1920, 1080)
         super().__init__(name, 0, length or round(self.doc["duration"], 3), movie, size=size)
         self.style, self.shift, self.phrases = style, shift, lyric(self.doc, strong, breaks)
         self.css = "\n    " + self.kit["css"] if self.kit.get("css") else ""
@@ -98,13 +99,17 @@ def starter(project: Project, folder: Path, style: str) -> None:
     art = folder / "arte"
     if style == DEFAULT or (art / "build.py").exists():
         return
+    twin = project.root / "video/arte"
+    if folder.name == "video-vertical" and (twin / "build.py").exists():       # la misma película, en el otro formato
+        shutil.copytree(twin, art, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+        return
     doc = json.loads(project.lyrics_json.read_text(encoding="utf-8"))
     art.mkdir(exist_ok=True)
     (art / "build.py").write_text(BUILD.format(style=style), encoding="utf-8")
     (art / "mundo.js").write_text(movie(doc, style, 0, round(project.data["duration"], 3)), encoding="utf-8")
 
 
-def sample(project: Project, style: str, start: float, length: float, run=subprocess.run) -> Path:
+def sample(project: Project, style: str, start: float, length: float, run=subprocess.run, vertical: bool = False) -> Path:
     """Un fragmento exportado del estilo, para comparar antes de elegir. Usa muestras/<estilo>/arte/mundo.js si ya existe."""
     from .captions import EMPTY, video_folder
     from .signature import write_signature
@@ -112,30 +117,31 @@ def sample(project: Project, style: str, start: float, length: float, run=subpro
 
     kit = find(style)
     box = project.root / "muestras"
-    out = box / f"{style}.mp4"
+    name, size = f"{style}-vertical" if vertical else style, (1080, 1920) if vertical else (1920, 1080)
+    out = box / f"{name}.mp4"
     if start < 0 or length <= 0 or start + length > project.data["duration"] + .01:
         raise UserError(f"El fragmento no cabe en la canción, que dura {project.data['duration']:.0f} s")
     box.mkdir(exist_ok=True)
     if "scenes" not in kit:
-        made = sorted((video_folder(project, False) / "renders").glob("*.mp4"), key=lambda p: p.stat().st_mtime)
+        made = sorted((video_folder(project, vertical) / "renders").glob("*.mp4"), key=lambda p: p.stat().st_mtime)
         if not made:
             raise UserError("El estilo Bedoy se dibuja a mano para cada canción: solo hay muestra si ya exportaste ese video")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", str(made[-1]), "-t", str(length), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", str(out)], check=True)
         return out
-    folder = box / style
+    folder = box / name
     piece = Project(project.root, {**project.data, "duration": length})
     if not folder.exists():
         with tempfile.TemporaryDirectory() as temp:
             song = Path(temp) / "tramo.wav"
             subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(length), "-i", str(project.song), "-af", f"afade=t=in:d=0.2,afade=t=out:st={max(0, length - .8)}:d=0.8", str(song)], check=True)
-            scaffold(piece, folder, False, song, run)
+            scaffold(piece, folder, vertical, song, run)
     art = folder / "arte"
     art.mkdir(exist_ok=True)
     if not (art / "mundo.js").exists():
         (art / "mundo.js").write_text(movie(json.loads(project.lyrics_json.read_text(encoding="utf-8")), style, start, start + length), encoding="utf-8")
-    (folder / "compositions/captions.html").write_text(EMPTY.format(width=1920, height=1080), encoding="utf-8")
+    (folder / "compositions/captions.html").write_text(EMPTY.format(width=size[0], height=size[1]), encoding="utf-8")
     publish(folder, [Film("mundo", style, art / "mundo.js", length, start, project.root)])
-    write_signature(piece, folder, (1920, 1080))
+    write_signature(piece, folder, size)
     if run([str(COMMAND), "hf", "render", "--output", str(out)], cwd=folder, capture_output=True, text=True).returncode or not out.exists():
         raise UserError(f"No se pudo exportar la muestra. Revisa con: music-to-lyric-video hf check, dentro de {folder}")
     return out
@@ -145,5 +151,5 @@ def compare(project: Project, videos: list[Path], length: float) -> Path:
     """Una hoja con un renglón por muestra: cuatro momentos de cada una."""
     from .look import sheet
 
-    return sheet([(round(length * f, 2), v) for v in videos for f in (.12, .38, .64, .9)], project.root / "muestras/comparacion.jpg")
+    return sheet([(round(length * f, 2), v) for v in videos for f in (.12, .38, .64, .9)], project.root / f"muestras/comparacion{'-vertical' if videos[0].stem.endswith('-vertical') else ''}.jpg")
 
