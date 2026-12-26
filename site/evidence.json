@@ -1,5 +1,16 @@
 [
   {
+    "file": "style-grabado",
+    "track": "Chicago",
+    "artist": "Morfema",
+    "style": "grabado",
+    "technique": "Grabado, ink and torn paper",
+    "alt": "An engraved pair of eyes shooting red lightning while torn-paper words land",
+    "own": true,
+    "date": "2026-12-26",
+    "youtube": "ZUta937qgGI"
+  },
+  {
     "file": "cine-3d-road",
     "track": "Canciones de Carretera",
     "artist": "Kar Accidents",
@@ -27,7 +38,8 @@
     "technique": "Bedoy, continuous canvas",
     "alt": "Two figures of light dancing in front of a sunset",
     "own": true,
-    "date": "2026-12-25"
+    "date": "2026-12-25",
+    "youtube": "GjRcwkwlmYs"
   },
   {
     "file": "bedoy-neon",
@@ -37,7 +49,8 @@
     "technique": "Bedoy, night neon",
     "alt": "A neon city map set like a dinner table",
     "own": false,
-    "date": "2026-12-25"
+    "date": "2026-12-25",
+    "youtube": "QO12K-Ap840"
   },
   {
     "file": "bedoy-paper",
@@ -47,7 +60,8 @@
     "technique": "Bedoy, cut paper",
     "alt": "A paper boat crossing a storm",
     "own": false,
-    "date": "2026-12-25"
+    "date": "2026-12-25",
+    "youtube": "IVMH34GN_Kk"
   },
   {
     "file": "bedoy-souls",
@@ -57,6 +71,7 @@
     "technique": "Bedoy, figures of light",
     "alt": "An orange and a teal figure glowing in a crowd",
     "own": false,
-    "date": "2026-12-25"
+    "date": "2026-12-25",
+    "youtube": "2TWing5c68U"
   }
 ]

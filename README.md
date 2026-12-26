@@ -40,11 +40,12 @@ Moments from videos made with the skill:
 <!-- evidence:start -->
 | | |
 |---|---|
-| **Canciones de Carretera** · Kar Accidents<br>Cine 3D, road scenes<br>![An empty car seat, then lightning over a desert](site/images/cine-3d-road.webp) | **Dig It** · Bring Me The Horizon<br>Grabado, its own palette<br>![An engraved rabbit with spiral eyes](site/images/grabado-green.webp) |
-| **Al Pasar** · Morfema<br>Bedoy, continuous canvas<br>![Two figures of light dancing in front of a sunset](site/images/bedoy-canvas.webp) | **Las Luces de Esta Ciudad** · División Minúscula<br>Bedoy, night neon<br>![A neon city map set like a dinner table](site/images/bedoy-neon.webp) |
-| **Cielos Que Lloran** · Insite<br>Bedoy, cut paper<br>![A paper boat crossing a storm](site/images/bedoy-paper.webp) | **Llama Gemela** · Odisseo<br>Bedoy, figures of light<br>![An orange and a teal figure glowing in a crowd](site/images/bedoy-souls.webp) |
+| **Chicago** · Morfema<br>Grabado, ink and torn paper<br>[![An engraved pair of eyes shooting red lightning while torn-paper words land](site/images/style-grabado.webp)](https://youtu.be/ZUta937qgGI) | **Canciones de Carretera** · Kar Accidents<br>Cine 3D, road scenes<br>![An empty car seat, then lightning over a desert](site/images/cine-3d-road.webp) |
+| **Dig It** · Bring Me The Horizon<br>Grabado, its own palette<br>![An engraved rabbit with spiral eyes](site/images/grabado-green.webp) | **Al Pasar** · Morfema<br>Bedoy, continuous canvas<br>[![Two figures of light dancing in front of a sunset](site/images/bedoy-canvas.webp)](https://youtu.be/GjRcwkwlmYs) |
+| **Las Luces de Esta Ciudad** · División Minúscula<br>Bedoy, night neon<br>[![A neon city map set like a dinner table](site/images/bedoy-neon.webp)](https://youtu.be/QO12K-Ap840) | **Cielos Que Lloran** · Insite<br>Bedoy, cut paper<br>[![A paper boat crossing a storm](site/images/bedoy-paper.webp)](https://youtu.be/IVMH34GN_Kk) |
+| **Llama Gemela** · Odisseo<br>Bedoy, figures of light<br>[![An orange and a teal figure glowing in a crowd](site/images/bedoy-souls.webp)](https://youtu.be/2TWing5c68U) |  |
 
-All clips are silent. The videos for songs by Bring Me The Horizon, División Minúscula, Insite, Kar Accidents and Odisseo are fan-made, not official, and imply no endorsement by the artists.
+The previews are silent. The videos for songs by Bring Me The Horizon, División Minúscula, Insite, Kar Accidents and Odisseo are fan-made, not official, and imply no endorsement by the artists.
 <!-- evidence:end -->
 
 And some frames:

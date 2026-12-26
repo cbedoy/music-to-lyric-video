@@ -95,3 +95,38 @@ def test_every_local_file_of_the_site_exists():
     text = (SKILL / "site/index.html").read_text()
     files = set(re.findall(r'(?:src|srcset|href|data-clip)="([^"#:]+)"', text))
     assert files and [f for f in files if not (SKILL / "site" / f).exists()] == []
+
+
+def entry(**more):
+    return {"file": "a", "track": "T", "artist": "A", "style": "bedoy", "technique": "Bedoy", "alt": "x", "own": True, "date": "2026-12-26", **more}
+
+
+@pytest.mark.parametrize("url", ["https://www.youtube.com/watch?v=ZUta937qgGI&t=3", "https://youtu.be/ZUta937qgGI?list=RD1", "ZUta937qgGI"])
+def test_a_published_video_can_be_played_from_the_gallery(repo, url):
+    (repo / "site/evidence.json").write_text(json.dumps([entry(youtube=url), entry(file="b", track="Sin video")]))
+    build(repo)
+    site, readme = (repo / "site/index.html").read_text(), (repo / "README.md").read_text()
+    assert site.count('data-video="ZUta937qgGI"') == 1 and site.count("https://youtu.be/ZUta937qgGI") == 2
+    assert "](https://youtu.be/ZUta937qgGI)" in readme and "iframe" not in site
+
+
+def test_a_wrong_video_link_is_refused(repo):
+    (repo / "site/evidence.json").write_text(json.dumps([entry(youtube='https://example.com/"><script>')]))
+    with pytest.raises(UserError, match="YouTube"):
+        build(repo)
+    assert "viejo" in (repo / "site/index.html").read_text()
+
+
+@needs_webp
+def test_new_evidence_can_bring_its_video(song, repo):
+    project, video = song
+    assert add(project, 5, 1, "x", video=video, root=repo, youtube="https://youtu.be/ZUta937qgGI")["youtube"] == "ZUta937qgGI"
+    with pytest.raises(UserError):
+        add(project, 8, 1, "x", video=video, root=repo, youtube="nada")
+    assert len(load(repo)) == 1 and len(list((repo / "site/images").iterdir())) == 2
+
+
+def test_the_site_links_to_its_author():
+    links = json.loads((SKILL / "signature.json").read_text())["links"]
+    text = (SKILL / "site/index.html").read_text()
+    assert links and all(f'href="{url}"' in text for url in links.values())

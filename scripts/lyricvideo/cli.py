@@ -243,7 +243,7 @@ def cmd_youtube_login(args) -> None:
 def cmd_evidence(args) -> None:
     from .site import add
 
-    entry = add(Project.load(args.project), args.at, args.length, args.alt, args.technique, args.own, args.video)
+    entry = add(Project.load(args.project), args.at, args.length, args.alt, args.technique, args.own, args.video, youtube=args.youtube)
     print(f"Agregado al sitio y al README: {entry['track']} ({entry['file']}). Revisa site/index.html y haz commit.")
 
 
@@ -354,6 +354,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--technique", help="por ejemplo «Cine 3D, road scenes»; sin esto, el nombre del estilo")
     p.add_argument("--own", action="store_true", help="la canción es de la persona: puede verse la letra")
     p.add_argument("--video", type=Path, help="MP4 a usar, si ya no está en la carpeta de la canción")
+    p.add_argument("--youtube", help="link del video ya publicado, para reproducirlo desde el sitio")
     p.set_defaults(run=cmd_evidence)
 
     p = commands.add_parser("site", help="rehace la galería después de editar site/evidence.json a mano")

@@ -7,6 +7,7 @@ Cada cambio a la skill lleva su prueba y su commit inmediato, con un mensaje que
 `site/` es la página pública: https://music-to-lyric-video.vercel.app. La galería sale de `site/evidence.json` y se escribe igual en `site/index.html` y en `README.md`: no edites a mano lo que está entre las marcas `evidence`.
 
 - **Al terminar cada video aprobado por la persona**, agrega su mejor momento sin que lo pida: `scripts/music-to-lyric-video evidence PROYECTO --at SEGUNDO --alt "what is seen, in English" --technique "Style, technique"`. Mira antes el tramo con `look`. El comando quita el audio, hace la imagen fija y actualiza las dos páginas.
+- **Si el video ya está en YouTube**, agrega `--youtube LINK` (o `"youtube": "ID"` en `evidence.json`) para que se reproduzca desde el sitio. Solo con links que dio la persona; si el video no es público, avísale antes de subirlo.
 - **Letra visible solo en canciones de la persona**, con `--own`. Sin eso, el comando rechaza los tramos con letra. No uses `--own` para saltarte ese aviso: si no sabes de quién es la canción, pregunta.
 - **Estilo nuevo o cambio de proceso:** actualiza también, en inglés, los estilos o los pasos en `site/index.html`, `README.md` y `docs/how-it-works.md`, con una muestra del estilo en `site/images/style-NOMBRE.webp` y `.jpg`.
 - Si editas `evidence.json` a mano, corre `scripts/music-to-lyric-video site`.

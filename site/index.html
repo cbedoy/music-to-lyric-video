@@ -71,6 +71,11 @@
     .piece { margin: 0; grid-column: span 5; }
     .piece:nth-of-type(4n+1), .piece:nth-of-type(4n) { grid-column: span 7; }
     .piece img { display: block; width: 100%; height: auto; }
+    .play { position: relative; display: block; }
+    .play > span { position: absolute; left: 0; bottom: 0; padding: .5rem .9rem; background: var(--hit); color: var(--on-hit); font-weight: 600; }
+    .play > span::before { content: ''; display: inline-block; margin-right: .55rem; border-left: .7em solid; border-block: .42em solid transparent; }
+    .play:hover > span { padding-left: 1.4rem; }
+    .piece iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: #000; }
     .piece figcaption { margin-top: .6rem; line-height: 1.4; }
     .piece em { display: block; font-style: normal; font-size: .95rem; }
     .credit { grid-column: 1 / -1; font-size: .95rem; }
@@ -91,8 +96,44 @@
     footer { margin-top: clamp(4rem, 9vw, 7rem); border-top: 2px solid var(--line); padding: 1.5rem 0 2.5rem; }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
 
+    /* Things land when you reach them, the way words do in the videos. Script adds .wait; without it all is visible. */
+    :root { --land: scrap .32s steps(3); }
+    [data-style=bedoy] { --land: spin .5s cubic-bezier(.2, 1.3, .4, 1); }
+    [data-style=cine-3d] { --land: tube .6s linear; }
+    [data-style=pintura] { --land: brush .55s ease-out; }
+    [data-style=tipografia] { --land: slam .28s cubic-bezier(.1, .9, .2, 1); }
+    h2 span { display: inline-block; transform-origin: 0 100%; }
+    .wait { opacity: 0; }
+    h2.wait { opacity: 1; }
+    h2.wait span { opacity: 0; }
+    h2.here span { animation: var(--land); animation-delay: calc(var(--n) * .13s); animation-fill-mode: both; }
+    .piece.here { animation: drop .6s calc(var(--n) * .12s) cubic-bezier(.2, 1.2, .4, 1) both; }
+    .steps li.here, .asks li.here { animation: wipe .55s calc(var(--n) * .09s) ease-out both; }
+    .steps li.here::before { animation: var(--land); animation-delay: calc(var(--n) * .09s + .2s); animation-fill-mode: both; }
+    @keyframes drop { from { opacity: 0; transform: translateY(3.5rem) rotate(var(--tilt)); } }
+    @keyframes wipe { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    .play picture, .piece > picture { display: block; overflow: hidden; }
+    .piece img { transition: scale .5s ease-out; }
+    .piece:hover img { scale: 1.035; }
+    .play > span { transition: padding .2s; }
+    .styles button { transition: background .2s; }
+    .styles b { transition: translate .2s; }
+    .styles button:hover b { translate: .35rem 0; }
+
+    .maker { display: grid; grid-template-columns: 7fr 5fr; gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+    .maker p { margin-top: 1rem; font-size: 1.15rem; }
+    .maker ul { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem; }
+    .maker li a { display: block; padding: .7rem 1.4rem; background: var(--hit); color: var(--on-hit); font-weight: 600; font-size: 1.15rem; text-decoration: none; transition: rotate .2s, translate .2s; }
+    .maker li a:hover { rotate: -2deg; translate: 0 -3px; }
+    .eyes { width: 100%; height: auto; color: var(--ink); overflow: visible; }
+    .eyes .iris { fill: var(--hit); }
+    .eyes .white { fill: var(--panel); }
+    .eyes .look { transition: transform .12s ease-out; }
+    .eyes .lid { transform-box: fill-box; transform-origin: center; animation: blink 5.5s infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
+
     @media (max-width: 860px) {
-      .hero, .story { grid-template-columns: 1fr; }
+      .hero, .story, .maker { grid-template-columns: 1fr; }
       h1 { min-height: 3.2em; font-size: clamp(2.7rem, 13vw, 5rem); }
       [data-style=bedoy] h1 { min-height: 4em; font-size: clamp(2.2rem, 10vw, 4rem); }
       .styles { grid-template-columns: 1fr 1fr; }
@@ -103,13 +144,13 @@
       .steps li { grid-template-columns: 3rem 1fr; }
       .steps li span { grid-column: 2; }
     }
-    @media (prefers-reduced-motion: reduce) { html { transition: none; } h1 span, html[data-style] h1 span { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { html { transition: none; } html[data-style] h1 span, .eyes .lid { animation: none; } .piece img, .maker li a, .eyes .look { transition: none; } .piece:hover img { scale: 1; } }
   </style>
 </head>
 <body>
   <header class="wrap top">
     <b>music-to-lyric-video</b>
-    <nav aria-label="Page"><a href="#videos">Videos</a><a href="#story">Story</a><a href="#install">Use it</a></nav>
+    <nav aria-label="Page"><a href="#videos">Videos</a><a href="#story">Story</a><a href="#install">Use it</a><a href="#author">Contact</a></nav>
   </header>
 
   <main>
@@ -136,34 +177,38 @@
 
     <section class="wrap" id="videos">
       <h2>Made with it</h2>
-      <p class="intro">Real videos, a few seconds of each. Every scene was written for its song.</p>
+      <p class="intro">Real videos. Every scene was written for its song. Press play to watch one in full, with sound.</p>
       <div class="wall">
 <!-- evidence:start -->
-      <figure class="piece" data-style="cine-3d">
+      <figure class="piece" data-kind="grabado">
+        <a class="play" href="https://youtu.be/ZUta937qgGI" data-video="ZUta937qgGI" data-title="Chicago"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/style-grabado.jpg"><img src="images/style-grabado.webp" alt="An engraved pair of eyes shooting red lightning while torn-paper words land" width="600" height="338" loading="lazy"></picture><span>Play with sound</span></a>
+        <figcaption><strong>Chicago</strong> <span>Morfema</span> <em>Grabado, ink and torn paper</em> <a href="https://youtu.be/ZUta937qgGI" aria-label="Chicago on YouTube">Open on YouTube</a></figcaption>
+      </figure>
+      <figure class="piece" data-kind="cine-3d">
         <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/cine-3d-road.jpg"><img src="images/cine-3d-road.webp" alt="An empty car seat, then lightning over a desert" width="600" height="338" loading="lazy"></picture>
         <figcaption><strong>Canciones de Carretera</strong> <span>Kar Accidents</span> <em>Cine 3D, road scenes</em></figcaption>
       </figure>
-      <figure class="piece" data-style="grabado">
+      <figure class="piece" data-kind="grabado">
         <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/grabado-green.jpg"><img src="images/grabado-green.webp" alt="An engraved rabbit with spiral eyes" width="600" height="338" loading="lazy"></picture>
         <figcaption><strong>Dig It</strong> <span>Bring Me The Horizon</span> <em>Grabado, its own palette</em></figcaption>
       </figure>
-      <figure class="piece" data-style="bedoy">
-        <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-canvas.jpg"><img src="images/bedoy-canvas.webp" alt="Two figures of light dancing in front of a sunset" width="600" height="338" loading="lazy"></picture>
-        <figcaption><strong>Al Pasar</strong> <span>Morfema</span> <em>Bedoy, continuous canvas</em></figcaption>
+      <figure class="piece" data-kind="bedoy">
+        <a class="play" href="https://youtu.be/GjRcwkwlmYs" data-video="GjRcwkwlmYs" data-title="Al Pasar"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-canvas.jpg"><img src="images/bedoy-canvas.webp" alt="Two figures of light dancing in front of a sunset" width="600" height="338" loading="lazy"></picture><span>Play with sound</span></a>
+        <figcaption><strong>Al Pasar</strong> <span>Morfema</span> <em>Bedoy, continuous canvas</em> <a href="https://youtu.be/GjRcwkwlmYs" aria-label="Al Pasar on YouTube">Open on YouTube</a></figcaption>
       </figure>
-      <figure class="piece" data-style="bedoy">
-        <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-neon.jpg"><img src="images/bedoy-neon.webp" alt="A neon city map set like a dinner table" width="600" height="338" loading="lazy"></picture>
-        <figcaption><strong>Las Luces de Esta Ciudad</strong> <span>División Minúscula</span> <em>Bedoy, night neon</em></figcaption>
+      <figure class="piece" data-kind="bedoy">
+        <a class="play" href="https://youtu.be/QO12K-Ap840" data-video="QO12K-Ap840" data-title="Las Luces de Esta Ciudad"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-neon.jpg"><img src="images/bedoy-neon.webp" alt="A neon city map set like a dinner table" width="600" height="338" loading="lazy"></picture><span>Play with sound</span></a>
+        <figcaption><strong>Las Luces de Esta Ciudad</strong> <span>División Minúscula</span> <em>Bedoy, night neon</em> <a href="https://youtu.be/QO12K-Ap840" aria-label="Las Luces de Esta Ciudad on YouTube">Open on YouTube</a></figcaption>
       </figure>
-      <figure class="piece" data-style="bedoy">
-        <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-paper.jpg"><img src="images/bedoy-paper.webp" alt="A paper boat crossing a storm" width="600" height="338" loading="lazy"></picture>
-        <figcaption><strong>Cielos Que Lloran</strong> <span>Insite</span> <em>Bedoy, cut paper</em></figcaption>
+      <figure class="piece" data-kind="bedoy">
+        <a class="play" href="https://youtu.be/IVMH34GN_Kk" data-video="IVMH34GN_Kk" data-title="Cielos Que Lloran"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-paper.jpg"><img src="images/bedoy-paper.webp" alt="A paper boat crossing a storm" width="600" height="338" loading="lazy"></picture><span>Play with sound</span></a>
+        <figcaption><strong>Cielos Que Lloran</strong> <span>Insite</span> <em>Bedoy, cut paper</em> <a href="https://youtu.be/IVMH34GN_Kk" aria-label="Cielos Que Lloran on YouTube">Open on YouTube</a></figcaption>
       </figure>
-      <figure class="piece" data-style="bedoy">
-        <picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-souls.jpg"><img src="images/bedoy-souls.webp" alt="An orange and a teal figure glowing in a crowd" width="600" height="338" loading="lazy"></picture>
-        <figcaption><strong>Llama Gemela</strong> <span>Odisseo</span> <em>Bedoy, figures of light</em></figcaption>
+      <figure class="piece" data-kind="bedoy">
+        <a class="play" href="https://youtu.be/2TWing5c68U" data-video="2TWing5c68U" data-title="Llama Gemela"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/bedoy-souls.jpg"><img src="images/bedoy-souls.webp" alt="An orange and a teal figure glowing in a crowd" width="600" height="338" loading="lazy"></picture><span>Play with sound</span></a>
+        <figcaption><strong>Llama Gemela</strong> <span>Odisseo</span> <em>Bedoy, figures of light</em> <a href="https://youtu.be/2TWing5c68U" aria-label="Llama Gemela on YouTube">Open on YouTube</a></figcaption>
       </figure>
-      <p class="credit">All clips are silent. The videos for songs by Bring Me The Horizon, División Minúscula, Insite, Kar Accidents and Odisseo are fan-made, not official, and imply no endorsement by the artists.</p>
+      <p class="credit">The previews are silent. The videos for songs by Bring Me The Horizon, División Minúscula, Insite, Kar Accidents and Odisseo are fan-made, not official, and imply no endorsement by the artists.</p>
 <!-- evidence:end -->
       </div>
     </section>
@@ -208,10 +253,21 @@ npx hyperframes skills update</code></pre>
       </ul>
       <p>The first time, Claude lists what it needs to download, about 2.5 GB, and waits for your yes. It also asks how you want to sign your videos. A small “Skill made by Bedoy 🌶️ 🇲🇽” credit appears next to your signature.</p>
     </section>
+    <section class="wrap maker" id="author">
+      <div>
+        <h2>Made by 🌮 Bedoy</h2>
+        <p>Musician and maker of this skill. Say hello, or see what else I'm building.</p>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/carlos-cervantes-bedoy-34248187" rel="me">LinkedIn</a></li>
+          <li><a href="https://github.com/cbedoy" rel="me">GitHub</a></li>
+        </ul>
+      </div>
+      <svg class="eyes" viewBox="0 0 620 190" aria-hidden="true"><clipPath id="lens"><path d="M-140 0Q0 -135 140 0Q0 135 -140 0Z"/></clipPath><g transform="translate(150 95)"><g class="lid"><path class="white" d="M-140 0Q0 -135 140 0Q0 135 -140 0Z"/><g fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55" clip-path="url(#lens)"><path d="M-83 -60Q0 -75 83 -60"/><path d="M-90 -50Q0 -62 90 -50"/><path d="M-98 -40Q0 -50 98 -40"/><path d="M-106 -30Q0 -38 106 -30"/><path d="M-113 -20Q0 -25 113 -20"/><path d="M-120 -10Q0 -12 120 -10"/><path d="M-128 0Q0 0 128 0"/><path d="M-120 10Q0 12 120 10"/><path d="M-113 20Q0 25 113 20"/><path d="M-106 30Q0 38 106 30"/><path d="M-98 40Q0 50 98 40"/><path d="M-90 50Q0 62 90 50"/><path d="M-83 60Q0 75 83 60"/></g><g class="look"><circle class="iris" r="42" stroke="currentColor" stroke-width="5"/><circle r="30" fill="none" stroke="currentColor" stroke-width="20" stroke-dasharray="2.5 5"/><circle r="19" fill="currentColor"/><circle class="white" cx="13" cy="-14" r="7"/></g><path d="M-140 0Q0 -135 140 0Q0 135 -140 0Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></g></g><g transform="translate(470 95)"><g class="lid"><path class="white" d="M-140 0Q0 -135 140 0Q0 135 -140 0Z"/><g fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55" clip-path="url(#lens)"><path d="M-83 -60Q0 -75 83 -60"/><path d="M-90 -50Q0 -62 90 -50"/><path d="M-98 -40Q0 -50 98 -40"/><path d="M-106 -30Q0 -38 106 -30"/><path d="M-113 -20Q0 -25 113 -20"/><path d="M-120 -10Q0 -12 120 -10"/><path d="M-128 0Q0 0 128 0"/><path d="M-120 10Q0 12 120 10"/><path d="M-113 20Q0 25 113 20"/><path d="M-106 30Q0 38 106 30"/><path d="M-98 40Q0 50 98 40"/><path d="M-90 50Q0 62 90 50"/><path d="M-83 60Q0 75 83 60"/></g><g class="look"><circle class="iris" r="42" stroke="currentColor" stroke-width="5"/><circle r="30" fill="none" stroke="currentColor" stroke-width="20" stroke-dasharray="2.5 5"/><circle r="19" fill="currentColor"/><circle class="white" cx="13" cy="-14" r="7"/></g><path d="M-140 0Q0 -135 140 0Q0 135 -140 0Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></g></g></svg>
+    </section>
   </main>
 
   <footer><div class="wrap">
-    <span>Made by 🌮 Bedoy</span>
+    <span>Made by 🌮 Bedoy. <a href="https://www.linkedin.com/in/carlos-cervantes-bedoy-34248187">LinkedIn</a>, <a href="https://github.com/cbedoy">GitHub</a></span>
     <span>Code under the MIT License. Music and lyrics belong to their owners.</span>
   </div></footer>
 
@@ -233,6 +289,49 @@ npx hyperframes skills update</code></pre>
       for (const other of picks) other.setAttribute("aria-pressed", other === pick);
       say();
     });
+    document.querySelector(".wall").addEventListener("click", event => {   // YouTube loads only after pressing play
+      const play = event.target.closest(".play");
+      if (!play || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const open = document.querySelector(".piece iframe");                // one video at a time
+      if (open) open.replaceWith(open.poster);
+      const player = document.createElement("iframe");
+      player.src = `https://www.youtube-nocookie.com/embed/${play.dataset.video}?autoplay=1&rel=0`;
+      player.title = play.dataset.title; player.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+      player.referrerPolicy = "strict-origin-when-cross-origin"; player.poster = play;
+      play.replaceWith(player); player.focus();
+    });
+    if (!still.matches) {
+      const seen = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach((e, n) => {
+          if (e.target.tagName !== "H2") e.target.style.setProperty("--n", n);
+          e.target.classList.replace("wait", "here");
+          seen.unobserve(e.target);
+        });
+      }, { rootMargin: "0px 0px -8% 0px" });
+      for (const head of document.querySelectorAll("h2")) {
+        const words = head.textContent.split(" ");
+        head.setAttribute("aria-label", head.textContent);
+        head.replaceChildren(...words.flatMap((word, n) => {
+          const span = document.createElement("span");
+          span.textContent = word; span.ariaHidden = "true"; span.style.setProperty("--n", n);
+          return [span, " "];
+        }));
+      }
+      document.querySelectorAll("h2, .piece, .steps li, .asks li").forEach((item, n) => {
+        item.style.setProperty("--tilt", `${n % 2 ? 3 : -3}deg`);
+        item.classList.add("wait"); seen.observe(item);
+      });
+      const looks = [...document.querySelectorAll(".look")];           // the eyes follow you
+      addEventListener("pointermove", event => {
+        for (const look of looks) {
+          const box = look.closest("g[transform]").getBoundingClientRect();
+          const x = event.clientX - box.x - box.width / 2, y = event.clientY - box.y - box.height / 2, far = Math.hypot(x, y) || 1;
+          const reach = Math.min(1, far / 220);
+          look.style.transform = `translate(${x / far * 48 * reach}px, ${y / far * 16 * reach}px)`;
+        }
+      }, { passive: true });
+    }
     if (still.matches) clip.src = source("images/style-grabado.webp");
     say();
   </script>
