@@ -42,7 +42,7 @@ Lee antes `scripts/lyricvideo/estilos/motor.js` y el `.js` del estilo.
 - **tipografia:** `ESCENAS.x = (t, f, o) => {}` dibuja la frase `f` en `g`. `muro` reparte las palabras, `ajusta` estira una a su caja, `entra(t, palabra)` da su entrada y `pulso(t)` la fuerza de la música.
 - **cine-3d y grabado:** sus escenas son sombreadores (GLSL). `camara: k => ({ uRo, uLook, uF })` en una toma cambia el encuadre de `cine-3d`, y `luz` su exposición; `sitio: [x, y, ancho, alto]` mueve los recortes de `grabado`. Para un lugar nuevo copia el `.js` del estilo junto a `mundo.js` y pásalo con `Film(..., kit=aqui / "cine-propio.js")`.
 
-Los cuatro están hechos para 1920×1080. En vertical (`--vertical`) se deforman: avisa antes de ofrecerlo; hoy solo Bedoy se ha hecho vertical con `canvas(1080, 1920)`.
+Los cuatro están hechos para 1920×1080. En vertical (`--vertical`) se deforman: avisa antes de ofrecerlo; solo Bedoy trae soporte, con `canvas(1080, 1920)`.
 
 ## Revisar
 

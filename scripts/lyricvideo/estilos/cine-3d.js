@@ -46,7 +46,7 @@ vec3 mundo(vec3 ro,vec3 rd,float letras,vec2 semilla){float d;if(rd.y>=-.0005)re
  #define OLA(v) (fbm((v)+vec2(T*.35,T*.6))*.8+vn((v)*3.1-vec2(T*.9,T*.4))*.16+vn((v)*9.+T)*.03)
  float a=OLA(q),b=OLA(q+vec2(e,0)),c=OLA(q+vec2(0,e));vec3 n=normalize(vec3((a-b)/e*.10*at,1.,(a-c)/e*.17*at));
  vec3 s=vec3(0);for(int i=0;i<3;i++){float j=h21(semilla+float(i)*3.7)-.5;vec3 m=normalize(n+vec3(j*.012,0.,(h21(semilla.yx+float(i))-.5)*.075));vec3 r=reflect(rd,m);r.y=abs(r.y)+.001;s+=min(ciudad(p,r,letras,d),vec3(5.));}
- s/=3.;float fr=.06+.94*pow(1.-max(dot(-rd,n),0.),5.);return s*mix(.35,1.,fr)*vec3(.86,.93,1.)+vec3(.003,.005,.010)+vec3(.05,.03,.045)*(1.-exp(-t*.004));}
+ s/=3.;float fr=.06+.94*pow(1.-clamp(dot(-rd,n),0.,1.),5.);return s*mix(.35,1.,fr)*vec3(.86,.93,1.)+vec3(.003,.005,.010)+vec3(.05,.03,.045)*(1.-exp(-t*.004));}
 `;
 const P = {};
 P.ciudad = CINE + CIUDAD + `uniform float uLetras;void main(){vec3 s=vec3(0);for(int i=0;i<4;i++){vec2 o=vec2(float(i%2),float(i/2))*.5-.25;vec2 uv=(2.*(gl_FragCoord.xy+o)-R)/R.y;s+=min(mundo(uRo,rayo(uv),uLetras,gl_FragCoord.xy+float(i)*9.),vec3(9.));}O=vec4(s*.25,1);}`;
@@ -94,7 +94,7 @@ void main(){vec3 tot=vec3(0);for(int a=0;a<2;a++){vec2 uv=(2.*(gl_FragCoord.xy+(
   vec3 hz=haz(p,0.);float hs=max(dot(n,DIR),0.);if(hs>0.&&max(hz.r,hz.b)>.002)hs*=smoothstep(.0,.4,sombra(p+n*.012,DIR,(2.4-p.x)/DIR.x));luz+=hz*hs*5.5;
   float ao=clamp(mapa(p+n*.12)/.12,0.,1.)*.6+.4*clamp(mapa(p+n*.4)/.4,0.,1.);luz+=(vec3(.044,.050,.082)+texture(Ha,vec2(.5,.5)).rgb*.05+uFlash*.12)*ao;
   vec3 hv=normalize(L-rd);c=alb*luz+esp*vec3(.35,.45,.8)*pow(max(dot(n,hv),0.),48.)*sh/(.4+l2*.4);
-  if(m<.5){vec3 r=reflect(rd,n);float kx=(2.6-p.x)/max(r.x,1e-3);vec3 q=p+r*kx;if(r.x>0.&&q.y>.9&&q.y<2.5&&q.z>2.&&q.z<4.2)c+=textureLod(Bk,vec2(.5+(3.1-q.z)*.3,.52+(q.y-1.7)*.42),3.).rgb*.22*pow(1.-max(dot(-rd,n),0.),2.);}
+  if(m<.5){vec3 r=reflect(rd,n);float kx=(2.6-p.x)/max(r.x,1e-3);vec3 q=p+r*kx;if(r.x>0.&&q.y>.9&&q.y<2.5&&q.z>2.&&q.z<4.2)c+=textureLod(Bk,vec2(.5+(3.1-q.z)*.3,.52+(q.y-1.7)*.42),3.).rgb*.22*pow(1.-clamp(dot(-rd,n),0.,1.),2.);}
  }
  float tm=min(t,8.),pa=tm/34.,jit=h21(gl_FragCoord.xy+float(a)*3.1);vec3 v=vec3(0);float tr=1.;for(int i=0;i<34;i++){float s=(float(i)+jit)*pa;vec3 q=ro+rd*s;float hu=fbm3(q*vec3(1.5,1.1,1.5)+vec3(T*.10,-T*.16,T*.05));float e=smoothstep(.40,.78,hu);
    vec2 cb=(q.xz-vec2(-.15,3.7))/vec2(.55,.75);float alma=exp(-dot(cb,cb)*1.6)*smoothstep(.55,1.,q.y)*smoothstep(2.6,1.2,q.y);float de=.035+.20*e+alma*1.1*e;
