@@ -130,3 +130,14 @@ def test_a_drawing_error_is_reported_with_its_second(project, tmp_path):  # noqa
 def test_a_project_opened_with_a_relative_path_gets_a_full_one(project, monkeypatch):  # noqa: F811
     monkeypatch.chdir(project.root)
     assert Project.load(".").root == project.root.resolve()
+
+
+def test_the_road_scenes_accept_every_option(project, tmp_path):  # noqa: F811
+    road = ["camino", "coche", "asiento", "banca", "espejo"]
+    assert set(road) <= set(STYLES["cine-3d"]["scenes"])
+    takes = [{"a": i, "z": i + 1, "escena": s, "rayos": [i + .2], "hora": [0, 1], "vel": 9, "lobo": [6, 2], "cartas": 1, "arena": 1, "foto": 1, "titulo": [["HOLA", i, i + 1, True]]} for i, s in enumerate(road)]
+    film = tmp_path / "mundo.js"
+    film.write_text("const TOMAS = " + json.dumps(takes) + ";")
+    code = Film("mundo", "cine-3d", film, 4, 0, project.root).script(tmp_path)
+    for name in ("uHora", "uSobre", "uLobo", "uCartas", "uArena", "uFoto"):
+        assert code.count(name) >= 2, name

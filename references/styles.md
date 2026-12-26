@@ -3,7 +3,7 @@
 | Estilo | Cómo se ve | Va con | Escenas que trae |
 |---|---|---|---|
 | `bedoy` (default) | siluetas planas, figuras de luz, un hilo que une, letra gruesa que gira | historias con personajes | se dibuja por canción: `references/art.md` |
-| `cine-3d` | lugares de noche con luz real, sin personajes; la letra es luz, vaho o neón | nocturnas, de ausencia | `cuarto`, `vidrio`, `ciudad` |
+| `cine-3d` | lugares de noche con luz real, sin personajes; la letra es luz, vaho o neón | nocturnas, de ausencia | `cuarto`, `vidrio`, `ciudad`; en carretera: `camino`, `coche`, `asiento`, `banca`, `espejo` |
 | `pintura` | óleo de pinceladas gruesas; la letra va pintada | nostálgicas, íntimas, de paisaje | `habitacion`, `lago`, `tormenta` |
 | `grabado` | tinta, papel rasgado y dos colores; palabras recortadas; se mueve a saltos | rock, punk, rabia, ironía | 13 láminas, abajo |
 | `tipografia` | sin dibujos: las palabras llenan el cuadro | rápidas, mucha letra, frases fuertes | `llora`, `estalla`, `llena`, `filas`, `ciudad`, `atraviesa`, `late` |
@@ -49,6 +49,22 @@ const ESCENAS = { muelle(t, k, o) { ... } };      // escenas propias: pintura y 
 | `ciudad` | distancia, frío, título |
 
 Ajustes de una toma: `color: { papel, tinta, golpe, frio }` cambia la tinta solo ahí (papel oscuro y tinta clara da un negativo nocturno), `fondo` 0 a 4, `sitio`, `cam`, `titulo: [["NOMBRE", entra, sale, true]]` en los instrumentales y `cierra: s` para que el ojo se cierre. Reserva una paleta por sección para que el segundo coro no sea el primero repetido, y en el instrumental corta en los golpes de la banda. Los nombres de `mundo.js` no pueden repetir los del lienzo (`OCRE`, `mix`...). Líquido en rojo o vino parece sangre: `rio` va en azul.
+
+### Carretera de `cine-3d`
+
+| Escena | Qué se ve | Dónde va la letra |
+|---|---|---|
+| `camino` | la carretera de noche, con postes, matorrales y montañas | letrero de neón al que uno se acerca |
+| `coche` | tablero y parabrisas de un coche viejo | luz en el parabrisas |
+| `asiento` | la ventana del copiloto, empañada | escrita con el dedo |
+| `banca` | el lugar vacío, de frente | proyectada en el respaldo |
+| `espejo` | el retrovisor y lo que viene atrás | debajo del espejo |
+
+Opciones de la toma; donde dice `[de, a]` cambia a lo largo de ella: `hora: [de, a]` (0 noche, 1 sale el sol), `vel` en m/s, `lobo: [distancia de, a, lado]` (adelante en `camino`, atrás en `espejo`), `cartas: 1` (arden frente a los faros), `arena: 1` (desierto con huellas), `foto: 1` en `banca`, `paso` (faros que cruzan, 0 a 1.3), `faros`, `rayos`, `titulo`, `luz: [de, a]` para abrir o cerrar en negro, y `letra: [x, y, ancho]`.
+
+- En `camino` con letra usa `vel` de 5 a 7: más rápido, el letrero empieza demasiado lejos para leerse. Deja `vel` de 25 a 48 para instrumentales.
+- Haz que `hora` avance entre tomas y nunca regrese, salvo en un sueño.
+- `retro: 1` muestra el espejo en `coche`, pero tapa la letra: solo sin frase.
 
 ### Escenas propias
 

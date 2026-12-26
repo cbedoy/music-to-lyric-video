@@ -14,7 +14,7 @@ MANO = "@font-face { font-family: 'Mano'; src: local('Bradley Hand Bold'), local
 STYLES = {
     "bedoy": {"name": "Estilo Bedoy", "looks": "siluetas planas, figuras de luz, un hilo que une y letra gruesa que gira", "suits": "historias con personajes; es la firma de la casa"},
     "cine-3d": {"name": "Cine 3D", "looks": "lugares reales de noche, sin personajes; la letra es luz, vaho o neón", "suits": "nocturnas, de ausencia, atmosféricas",
-                "scenes": ["cuarto", "vidrio", "ciudad"], "fonts": [("Oswald", 700), ("Nunito", 700), ("Mano", 400)], "css": MANO},
+                "scenes": ["cuarto", "vidrio", "ciudad", "camino", "coche", "asiento", "banca", "espejo"], "fonts": [("Oswald", 700), ("Nunito", 700), ("Mano", 400)], "css": MANO},
     "pintura": {"name": "Pintura al óleo", "looks": "pinceladas gruesas que respiran con la música; la letra va pintada", "suits": "nostálgicas, íntimas, de paisaje",
                 "scenes": ["habitacion", "lago", "tormenta"], "fonts": [("Playfair Display", 900)]},
     "grabado": {"name": "Grabado y collage", "looks": "tinta negra, papel rasgado y dos colores, como cartel de concierto; palabras recortadas", "suits": "rock, punk, irónicas, con rabia",
