@@ -74,3 +74,11 @@ def test_finished_example_still_runs_with_the_kit(song):
     movie = Path(__file__).parents[1] / "examples/lienzo-al-pasar/mundo.js"
     World("mundo", 0, 226, movie).write(song / "video")
     assert jumps(song / "video/compositions/mundo.html", 226) == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sin node")
+def test_jumps_measures_against_the_range_and_skips_marked_values(song):
+    movie = song / "video/arte/mundo.js"
+    movie.write_text("function escena(t) { return { lejos: (t - 3) * 200, _oculto: t > 2 ? 900 : 0 }; }\nfunction dibuja(t) {}")
+    World("mundo", 0, 6, movie).write(song / "video")
+    assert jumps(song / "video/compositions/mundo.html", 6) == []

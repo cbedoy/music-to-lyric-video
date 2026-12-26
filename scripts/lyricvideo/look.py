@@ -42,7 +42,7 @@ def facts(video: Path) -> dict:
     picture = next(s for s in info["streams"] if s["codec_type"] == "video")
     heard = subprocess.run(["ffmpeg", "-i", str(video), "-vn", "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
     level = re.search(r"mean_volume: (-?[\d.]+)", heard)
-    return {"size": f"{picture['width']}x{picture['height']}", "duration": float(info["format"]["duration"]),
+    return {"weight": f"{video.stat().st_size / 1e6:.0f} MB", "size": f"{picture['width']}x{picture['height']}", "duration": float(info["format"]["duration"]),
             "volume": float(level[1]) if level else None, **info["format"].get("tags", {})}
 
 
@@ -58,4 +58,4 @@ def look(project: Project, times: list[float] | None, vertical: bool, final: boo
     taken = sorted((folder / ".hyperframes/artifacts/snapshots").glob("*/"), key=lambda p: p.stat().st_mtime)
     if run.returncode or not taken:
         raise UserError("No se pudieron sacar los cuadros: " + (run.stderr or run.stdout).strip()[-400:])
-    return _tile(sorted(taken[-1].glob("frame-*.png")), folder / "revision.jpg"), {}
+    return _tile(sorted(taken[-1].glob("frame-*.png"))[:len(times)], folder / "revision.jpg"), {}

@@ -2,10 +2,11 @@
 
 Publicar es decisión de la persona, video por video. Un sí de antes no vale para el siguiente.
 
-1. `lv youtube PROYECTO` prepara `youtube/`: título, descripción con la firma y los enlaces, etiquetas, miniatura y subtítulos. No sube nada. `--cover 47` elige el segundo de la miniatura y `--privacy` la privacidad (`private` si no se dice otra cosa).
-2. Enseña título, descripción, privacidad y miniatura. Los cambios van en `youtube/video.json`.
-3. Pregunta si lo subes y con qué privacidad. Recuerda que la música ajena puede traer un reclamo de derechos.
-4. Con el sí: `lv youtube PROYECTO --upload`. Entrega el enlace. Si avisa que faltaron los subtítulos o la miniatura, el mismo comando completa solo eso; nunca sube el video dos veces.
+1. Escribe `descripcion.md` en la carpeta de la canción: dos a cuatro frases sobre qué se ve en el video y por qué, sin copiar la letra. Hazlo siempre al entregar un video, aunque la persona lo suba a mano.
+2. `lv youtube PROYECTO` prepara `youtube/`: título, etiquetas, miniatura, subtítulos y `descripcion.txt`, lista para pegar: suma a lo tuyo el enlace de la canción, la firma, LinkedIn, GitHub, la skill (`made_with` en `signature.json`), los derechos y los hashtags. No sube nada. Para rehacer los textos, borra `youtube/video.json`. `--cover 47` elige el segundo de la miniatura y `--privacy` la privacidad (`private` si no se dice otra cosa).
+3. Enseña título, descripción, privacidad y miniatura. Los cambios van en `youtube/video.json`.
+4. Pregunta si lo subes y con qué privacidad. Recuerda que la música ajena puede traer un reclamo de derechos.
+5. Con el sí: `lv youtube PROYECTO --upload`. Entrega el enlace. Si avisa que faltaron los subtítulos o la miniatura, el mismo comando completa solo eso; nunca sube el video dos veces.
 
 ## La primera vez
 

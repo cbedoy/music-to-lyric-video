@@ -107,4 +107,5 @@ function pareja(t, h, h2, sienta, d, k) {                                  // ma
   if (sienta) { const a = sentado(t, d, k), b = sentado(t, d, k + 1); return [a, { ...b, nod: d * .26, lean: d * .2 }, -d * .4 * h]; }
   const sep = .36 * (h + h2) / 2 * d, m = sep / 2, y = -.5 * min(h, h2), a = parado(t, d, k), b = parado(t, -d, k + 2); a.nod = -d * (h2 > h * 1.3 ? .4 : .12); b.nod = d * (h2 > h * 1.3 ? .34 : .1);
   a.hands = [[-d * .08, -.43], [m / h, y / h]]; b.hands = [[(m - sep) / h2, y / h2], [d * .08, -.43]]; return [a, b, sep]; }
-const grano = t => { g.save(); g.globalAlpha = .55; const q = Math.floor(t * 10); g.translate(-Math.floor(rnd(q) * 500), -Math.floor(rnd(q + .5) * 500)); for (let x = 0; x < W + 512; x += 512) for (let y = 0; y < H + 512; y += 512) g.drawImage(GRANO, x, y); g.restore(); };
+// Papel quieto: si el grano cambiara en cada cuadro, el MP4 pesaría ocho veces más.
+const grano = () => { g.save(); g.globalAlpha = .55; for (let x = 0; x < W + 512; x += 512) for (let y = 0; y < H + 512; y += 512) g.drawImage(GRANO, x, y); g.restore(); };

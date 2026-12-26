@@ -7,7 +7,7 @@ description: Use when the user wants a lyric video, karaoke video or video con l
 
 Convierte una canción en un video con letra cinética: cada palabra entra cuando se canta, sobre arte que nace de lo que la canción significa. La letra correcta va antes que el arte: un error de letra arruina el video y obliga a exportar otra vez.
 
-Ejecuta `bash scripts/lyric-video` desde la carpeta de esta skill (abajo, `lv`). Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
+Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash ~/.claude/skills/lyric-video/scripts/lyric-video "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
 
 ## Qué pedir
 
@@ -27,7 +27,7 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 | 8 | Hacer el arte | `references/art.md` y su ejemplo en `examples/`; luego `lv art PROYECTO` |
 | 9 | Revisar y corregir, las vueltas que hagan falta | `lv look PROYECTO --at 3,12.5,40` y, dentro de `video/`, `lv hf check --json` |
 | 10 | Exportar con los datos del autor | `lv export PROYECTO`, como tarea de fondo |
-| 11 | Revisar el MP4, abrirlo y entregarlo | `lv look PROYECTO --final` |
+| 11 | Revisar el MP4, abrirlo y entregarlo con su descripción | `lv look PROYECTO --final`; `descripcion.md` y `lv youtube PROYECTO` (no sube nada) |
 | 12 | Subir a YouTube, solo si lo pide | `references/youtube.md` |
 
 Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpretation.md` y `video/arte/`.
@@ -38,6 +38,7 @@ Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpre
 - **Si dice "Sin letra publicada"**, el título suele estar mal escrito. Busca en la web el nombre exacto y repite: `lv lyrics PROYECTO --detect --artist "..." --track "..."`. Si tampoco existe, `check` hace una segunda escucha y señala dónde difiere.
 - Lee toda la letra tú, buscando frases sin sentido y coros que cambian una palabra entre repeticiones. Que `check` no marque algo no prueba que esté bien.
 - En la Parada 1 entrega: cuántas líneas hay, qué corrigió la letra publicada (minuto, oído, publicado), qué sigue dudoso con su minuto, y `review.html` abierto. No copies la letra completa en el chat.
+- Marca `[Verso 1]`, `[Coro 1]`, `[Puente]`... en `lyrics.txt` antes de aprobar: la letra publicada no trae secciones, y sin ellas `sections` no puede distinguir los coros.
 - Las correcciones van en `lyrics.txt`; luego `lv lyrics PROYECTO` ajusta solo lo que cambió. Formato: `references/lyrics-format.md`.
 - `video`, `captions` y `export` se niegan sin letra aprobada. Cualquier cambio en la letra pide aprobarla otra vez.
 - Si la persona pidió no detenerse, aprueba tú y enumera al final cada línea dudosa con su minuto.
@@ -48,7 +49,7 @@ Junta la 1 y la 2 en un solo mensaje cuando la letra tenga pocas dudas, y termin
 
 ### Entrega
 
-Da la ruta del MP4, qué se ve en dos o tres frases y los minutos dudosos de la letra. Di que no puedes oír el video: la sincronía la confirma la persona.
+Da la ruta del MP4 y de `youtube/descripcion.txt`, qué se ve en dos o tres frases y los minutos dudosos de la letra. Di que no puedes oír el video: la sincronía la confirma la persona.
 
 ### Créditos
 
@@ -67,12 +68,12 @@ Todo se hace con código, sin costo. Imágenes con IA (Higgsfield) solo si las p
 | `turn` | si el mundo gira 90° o 180° entre frases |
 | `area` | zona de la letra en % `[izquierda, arriba, derecha, abajo]`; deja libre el resto para el arte |
 | `strong`, `breaks` | ids de palabras clave a mano y de palabras donde cortar frase |
-| `sections` | cualquiera de las anteriores por sección: `{"s02": {"accent": "#f00"}}` |
+| `sections` | cualquiera de las anteriores por sección (si cambia `area`, la letra empieza toma nueva): `{"s02": {"accent": "#f00"}}` |
 | `mode` | `kinetic` (normal) o `karaoke` |
 
 ## Firma y datos del autor
 
-`signature.json` guarda el texto, los emojis, el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s si ya no hay letra. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
+`signature.json` guarda el texto, los emojis, el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s, solo si la letra termina al menos 1.5 s antes de ese tramo. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
 
 YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la persona poner los enlaces en la descripción.
 
@@ -83,7 +84,7 @@ YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la pers
 | Falla YouTube | Un reintento; si sigue, pide el archivo |
 | Es instrumental | Avisa y ofrece un video sin letra: `lv lyrics PROYECTO --instrumental` |
 | Se oye voz sin letra en un tramo | Suele ser un coro o un «oh» que no está publicado: pregunta si va |
-| Una frase entra tarde o temprano | Revisa ese minuto en `review.html`; si toda la canción va corrida, la letra publicada es de otra versión: `--detect --offline` |
+| Una frase entra tarde o temprano | Revisa ese minuto en `review.html` y corrígela con `lv move PROYECTO l047 196.02` (el final es opcional; el id sale en `check`; se conserva al volver a alinear); si toda la canción va corrida, la letra publicada es de otra versión: `--detect --offline` |
 | `lv art` avisa de un «Brinco» | Una figura salta entre dos cuadros: revisa los tiempos de `escena(t)` en ese segundo |
 | El render se cancela solo | Se cerró la terminal que lo lanzó: córrelo como tarea de fondo del harness, sin `nohup` ni `&` |
 

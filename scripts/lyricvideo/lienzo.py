@@ -32,7 +32,7 @@ def sound(path: Path, duration: float) -> np.ndarray:
 
 class World(Scene):
     """Una escena que dura lo que la canción (o un tramo). `movie` es un .js con `escena(t)` y `dibuja(t)`,
-    donde t es el segundo de la canción. `titles`: textos con text, top, size, in, out y opcionales color y spacing."""
+    donde t es el segundo de la canción. `titles`: textos con text, top, size, in, out y opcionales color, spacing y font."""
 
     def __init__(self, name, start, end, movie, titles=(), size=(1920, 1080)):
         super().__init__(name, start, end, "none", "none")
@@ -46,7 +46,7 @@ class World(Scene):
         data = json.dumps({"fps": FPS, "bands": BANDS, "mix": pack(song), "voice": pack(voice if voice.exists() else song)})
         divs, moves = "", ""
         for n, one in enumerate(self.titles, 1):
-            divs += (f'<div id="{name}-t{n}" style="position:absolute;left:0;width:{w}px;text-align:center;opacity:0;font-family:\'Archivo Black\',sans-serif;'
+            divs += (f'<div id="{name}-t{n}" style="position:absolute;left:0;width:{w}px;text-align:center;opacity:0;font-family:\'{one.get("font", "Archivo Black")}\',sans-serif;'
                      f'top:{one["top"]}px;font-size:{one["size"]}px;letter-spacing:{one.get("spacing", 4)}px;color:{one.get("color", "#fbf0dc")}">{html.escape(one["text"])}</div>\n    ')
             moves += (f'tl.fromTo("#{name}-t{n}", {{ opacity: 0, y: 26 }}, {{ opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }}, {one["in"] - self.start});\n    '
                       f'tl.to("#{name}-t{n}", {{ opacity: 0, y: -30, duration: 0.5, ease: "power2.in" }}, {one["out"] - self.start});\n    ')
@@ -89,13 +89,14 @@ const document = { getElementById: () => ({ getContext: () => fake }), createEle
 const code = text.slice(text.indexOf("const AUDIO"), text.indexOf("/* reloj */"));
 const escena = new Function("document", code + "; return escena;")(document);
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" ? flat(v, p + k + ".") : typeof v === "number" ? [[p + k, v]] : []);
-let before; const last = {}, out = [];
-for (let n = Math.ceil(a * 30); n < z * 30; n++) {
-  const t = n / 30, now = Object.fromEntries(flat(escena(t)));
+let before; const last = {}, out = [], frames = [], range = {};
+for (let n = Math.ceil(a * 30); n < z * 30; n++) frames.push([n / 30, Object.fromEntries(flat(escena(n / 30)))]);
+for (const [, now] of frames) for (const k in now) { const r = range[k] ||= [Infinity, -Infinity]; r[0] = Math.min(r[0], now[k]); r[1] = Math.max(r[1], now[k]); }
+for (const [t, now] of frames) {
   for (const k in now) {
-    if (!before || ["t", "b", "scroll"].includes(k)) continue;
+    if (!before || !(k in before) || ["t", "b", "scroll"].includes(k) || k.startsWith("_")) continue;
     const by = Math.abs(now[k] - before[k]), joint = k.includes(".");
-    if (Number.isFinite(by) && by <= (joint ? (k.endsWith(".d") ? .7 : .1) : Math.abs(now[k]) > 5 ? 90 : .3)) continue;
+    if (Number.isFinite(by) && by <= (joint ? (k.endsWith(".d") ? .7 : .1) : Math.max(.3, (range[k][1] - range[k][0]) * .08))) continue;
     if (!(k in last) || t - last[k] > .5) out.push({ at: t, what: k, by: Number.isFinite(by) ? by : -1 });
     last[k] = t;
   }

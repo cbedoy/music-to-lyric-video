@@ -4,6 +4,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import secrets
 import subprocess
 import time
@@ -51,6 +52,26 @@ def _srt(doc: dict) -> str:
     return "\n".join(f"{n}\n{clock(line['start'])} --> {clock(end)}\n{line['text']}\n" for n, (line, end) in enumerate(zip(lines, ends), 1))
 
 
+def _hashtags(*names: str | None) -> str:
+    joined = ["".join(w[:1].upper() + w[1:] for w in re.findall(r"\w+", n or "")) for n in names]
+    return " ".join(f"#{t}" for t in dict.fromkeys(joined) if t)
+
+
+def _describe(project: Project, name: str, artist: str, track: str, sign: dict) -> str:
+    """Texto listo para pegar. Lo que se ve en el video sale de descripcion.md, que escribe quien hizo el arte."""
+    about = project.root / "descripcion.md"
+    source = re.search(r"(?:youtu\.be/|[?&]v=)([\w-]{11})", str(project.data.get("source", "")))
+    parts = [f"{name} (Lyric Video)",
+             about.read_text(encoding="utf-8").strip() if about.exists() else "",
+             f"🎧 Canción original: https://youtu.be/{source[1]}" if source else "",
+             f"{sign['text']} {sign['emojis']}\n" + "\n".join(f"{k}: {v}" for k, v in sign["links"].items()),
+             f"🛠️ {sign['made_with']}" if sign.get("made_with") else "",
+             f"Música y letra: {artist or 'sus autores'}. Todos los derechos de la canción son de sus titulares.\n"
+             f"Video, animación y arte: {sign['author']}. Video hecho por un fan, sin relación oficial con el artista.",
+             _hashtags(artist, track, "LyricVideo", "VideoConLetra")]
+    return "\n\n".join(p for p in parts if p)
+
+
 def _save(path: Path, info: dict) -> None:
     path.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -67,20 +88,19 @@ def prepare(project: Project, vertical: bool, sign: dict | None = None, privacy:
     else:
         guessed = guess_song(project.data["title"])
         artist, track = project.data.get("artist") or guessed[0], project.data.get("track") or guessed[1]
+        track = track.capitalize() if track.isupper() and " " in track else track
         name = (f"{artist} - {track}" if artist else track).replace("<", "").replace(">", "")
-        links = "\n".join(f"{k}: {v}" for k, v in sign["links"].items())
         tags = [t for t in (artist, track, "lyric video", "letra", "video con letra", "lyrics", "karaoke") if t]
         info = {
             "title": f"{name[:86]} (Lyric Video)",
-            "description": f"{name} (Lyric Video)\n\n{sign['text']} {sign['emojis']}\n{links}\n\n"
-                           f"Música y letra: {artist or 'sus autores'}. Todos los derechos de la canción son de sus titulares.\n"
-                           f"Video, animación y arte: {sign['author']}.",
+            "description": _describe(project, name, artist, track, sign),
             "tags": list(dict.fromkeys(t.replace("<", "").replace(">", "") for t in tags)),
             "category": "10", "language": doc["language"], "privacy": "private", "made_for_kids": False, "synthetic": False,
         }
     if privacy:
         info["privacy"] = privacy
     _save(path, info)
+    (folder / "descripcion.txt").write_text(info["description"] + "\n", encoding="utf-8")      # para pegarla a mano
     (folder / "subtitulos.srt").write_text(_srt(doc), encoding="utf-8")
     image = folder / "miniatura.jpg"
     if cover is not None or not image.exists():

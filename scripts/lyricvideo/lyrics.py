@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+from .moves import apply_moves
 from .project import Project, UserError
 from .reference import choose, differences, guess_song, retime
 from .text import format_lyrics, parse_lyrics
@@ -136,6 +137,7 @@ def run_lyrics(project: Project, engine, lyrics_file: Path | None, language: str
             _place(project, engine, doc)
         project.lyrics_txt.write_text(text, encoding="utf-8")
 
+    apply_moves(doc, project.data.get("moves", {}))
     project.lyrics_json.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     project.data.update(language=language, lyrics_source=source)
     project.mark("lyrics_text", text_hash(text))

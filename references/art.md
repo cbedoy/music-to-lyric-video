@@ -1,6 +1,6 @@
 # Hacer el arte
 
-Antes de empezar, lee la skill `hyperframes` y sus `references/types/music.md` y `references/spec.md`.
+Antes de empezar, lee la skill `hyperframes` y su `references/types/music.md`. De ahí toma el contrato técnico; el proceso y el estilo los manda esta skill: aquí no hacen falta `SPEC.md`, `REVIEW.md`, Studio ni sus propuestas, y sí caben brillos y partículas.
 
 ## Reglas
 
@@ -66,9 +66,12 @@ publish(aqui.parent, [World("mundo", 0, 226.77, aqui / "mundo.js", titles=[{"tex
 
 - **Tiempo:** `key(t, [[segundo, valor], ...])`, `ramp(t, a, b)`, `hump(t, a, b, c, d)` (sube, se queda, baja). Nada de `Math.random` ni estado entre cuadros: usa `rnd(n)` y `noise(x)`.
 - **Sonido:** `escucha(t, voz)` al empezar `dibuja`, luego `cuerda(x, t, semilla)` da la línea que vibra; `nivel(MIX, t)` y `nivel(VOZ, t)` dan la fuerza.
-- **Cuerpos:** poses `parado`, `camina(beat)`, `sentado`, `baile(beat)`, `abrazoSolo(beat)`, `pareja`; se mezclan con `junta(a, b, f)` y se dibujan con `cuerpo(ctx, pose, otra)`. Unidad: la estatura; pies en 0.
+- **Cuerpos:** `parado(t, d, s)`, `sentado(t, d, s)`, `camina(b, d, s)` y `abrazoSolo(b)` dan una pose; `baile(b)` da dos, `[A, C]`, en un ciclo de 32 tiempos (abrazo, vuelta, brazos abiertos, giro, caída); `pareja(t, h, h2, sentados, d, s)` da `[a, b, separación]` tomados de la mano aunque midan distinto. `d` es 1 o -1 (mira a derecha o izquierda), `s` desfasa, `b` son tiempos: `beat(t)`.
+- **Pose:** `{ hip: [x, y], lean, nod, d, hands: [[x, y], [x, y]], feet: [...] }`, en estaturas, con los pies en `y = 0` y la cabeza en -1. `junta(a, b, f)` mezcla dos, `mueve(p, x, y)` la corre. Píntala con `ctx.setTransform(alto, 0, 0, alto, x, piso); cuerpo(ctx, pose, otra)`; `otra` cambia el peinado y la ropa.
 - **Luz:** `lineasDeLuz(e)` y luego `deLuz(e, pinta, alfa)` convierten una silueta en líneas brillantes; `estela` deja el rastro.
-- **Color:** `paleta(HORA, h)` mezcla paletas; `css`, `mix`, `hex`. `flor`, `traza`, `grano` completan.
+- **Color:** `paleta(HORA, h)` mezcla paletas vecinas, así que ir de la 4 a la 6 cruza la 5; `css`, `mix`, `hex`. `flor`, `traza`, `grano` completan.
+
+`lv art` avisa de cada «Brinco»: un valor de `escena(t)` que cambia de golpe más del 8 % de su recorrido. Si es a propósito, porque ocurre tapado, ponle un nombre que empiece con `_`.
 
 Quien camina avanza `estatura * .38` por paso y un paso dura un tiempo: mueve el suelo a esa velocidad o los pies patinan. Una figura parada no cambia de `x`.
 
@@ -82,6 +85,8 @@ La primera versión nunca es la buena. Errores que ya salieron:
 - Figuras de luz delante de algo claro: se pierden. Oscurece el fondo.
 - Rodillas siempre dobladas, faldas que nadie pidió, pies que patinan.
 - La firma grande de los últimos 7 s ocupa la parte baja al centro: sube la escena final.
+- Ruido o grano que cambia en cada cuadro: el MP4 pasó de 1 GB. `look --final` dice el peso; unos 50 MB por minuto es normal.
+- La firma pequeña también tapa: nada importante abajo a la derecha.
 - Una imagen que se puede leer mal. Mira cada cuadro como alguien que no conoce la idea; en una canción de duelo, una figura colgando de un hilo no se deja aunque se vea bonita.
 
 ## Imágenes con IA

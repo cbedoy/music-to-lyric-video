@@ -116,7 +116,8 @@ def plan(doc: dict, style: dict, size: tuple[int, int]) -> list[dict]:
         gap = group[0]["start"] - shot["words"][-1]["end"] if shot else SHOT_GAP
         # Una frase partida solo por larga no cambia de toma a la mitad.
         same_line = shot and group[0]["id"][:4] == shot["words"][-1]["id"][:4]
-        if gap < SHOT_GAP and (len(shot["blocks"]) < 2 or same_line and len(shot["blocks"]) < 4):
+        same_area = shot and shot["area"] == look.get("area", [0, 0, 100, 100])
+        if same_area and gap < SHOT_GAP and (len(shot["blocks"]) < 2 or same_line and len(shot["blocks"]) < 4):
             before = shot["frame"]
             turn = TURNS[len(shots) % len(TURNS)] if look.get("turn", True) else 0
             reach = before["w"] / 2 if turn % 180 else before["h"] / 2

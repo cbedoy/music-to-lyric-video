@@ -93,12 +93,19 @@ def cmd_check(args) -> None:
     for line_id in lines:
         mine = [i for i in issues if i["line"] == line_id]
         whole = [i["message"] for i in mine if i["word"] is None]
-        print(f"  {_clock(texts[line_id]['start'])}  {texts[line_id]['text']}")
+        print(f"  {line_id}  {_clock(texts[line_id]['start'])}  {texts[line_id]['text']}")
         for message in whole or dict.fromkeys(i["message"] for i in mine):
             print(f"          {message}")
     for gap in (i for i in issues if i["code"] == "missing_lyrics"):
         print(f"  {_clock(gap['start'])}-{_clock(gap['end'])}  {gap['message']}")
     print(f"Revisar: {page}")
+
+
+def cmd_move(args) -> None:
+    from .moves import move_line
+
+    line = move_line(Project.load(args.project), args.line, args.start, args.end)
+    print(f"{args.line} ahora va de {_clock(line['start'])} a {_clock(line['end'])}")
 
 
 def cmd_measure(args) -> None:
@@ -161,7 +168,7 @@ def cmd_look(args) -> None:
     except ValueError as error:
         raise UserError("--at lleva segundos separados por comas: 3,12.5,40") from error
     image, told = look(Project.load(args.project), times, args.vertical, args.final)
-    print(image)
+    print(f"{image}\nCuatro por fila, en el orden pedido")
     for key, value in told.items():
         print(f"  {key}: {value}")
 
@@ -213,7 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser("ingest", help="prepara un MP3, WAV o link de YouTube")
     p.add_argument("source")
-    p.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="carpeta que contendrá el proyecto; dentro se crea una con el nombre de la canción")
     p.set_defaults(run=cmd_ingest)
 
     p = commands.add_parser("lyrics", help="detecta o alinea la letra")
@@ -249,6 +256,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("project", type=Path)
         p.add_argument("--vertical", action="store_true", help="1080x1920")
         p.set_defaults(run=run)
+
+    p = commands.add_parser("move", help="corrige a mano cuándo empieza (y termina) una frase")
+    p.add_argument("project", type=Path)
+    p.add_argument("line", help="id de la frase, como l047; check los muestra")
+    p.add_argument("start", type=float)
+    p.add_argument("end", type=float, nargs="?")
+    p.set_defaults(run=cmd_move)
 
     p = commands.add_parser("look", help="una hoja de cuadros para revisar; con --final, del MP4 exportado y con sus datos")
     p.add_argument("project", type=Path)

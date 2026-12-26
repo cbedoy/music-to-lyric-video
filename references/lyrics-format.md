@@ -23,7 +23,7 @@
 
 ## `lyrics.json`: los tiempos
 
-Lo genera `lyric-video lyrics` y es la única fuente de tiempos del video. No se edita a mano.
+Lo genera `lyric-video lyrics` y es la única fuente de tiempos del video. No se edita a mano: para mover una frase usa `lyric-video move PROYECTO l047 196.02 [fin]`.
 
 ```json
 {"version": 1, "language": "es", "duration": 201.4, "source": "provided",

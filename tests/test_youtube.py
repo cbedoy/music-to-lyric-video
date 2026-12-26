@@ -189,3 +189,14 @@ def test_login_keeps_the_permission_private(server):
     assert json.loads(path.read_text()) == {"refresh_token": "renovar"} and path.stat().st_mode & 0o777 == 0o600
     form = dict(urllib.parse.parse_qsl(Fake.log[-1][4].decode()))
     assert form["code"] == "abc" and len(form["code_verifier"]) >= 43
+
+
+def test_description_is_ready_to_paste(project):  # noqa: F811
+    from lyricvideo.youtube import _describe
+    project.data.update(source="https://youtu.be/abcdefghijk?list=RDabc")
+    (project.root / "descripcion.md").write_text("Un barco de papel.\n")
+    text = _describe(project, "Banda - Mar azul", "Banda", "Mar azul", {**SIGN, "made_with": "Hecho con la skill X"})
+    for part in ("Un barco de papel.", "https://youtu.be/abcdefghijk\n", "LinkedIn: https://l.test/ana", "GitHub: https://g.test/ana", "Hecho con la skill X", "#Banda #MarAzul #LyricVideo"):
+        assert part in text
+    (project.root / "descripcion.md").unlink()
+    assert "\n\n\n" not in _describe(project, "Mar", None, "Mar", SIGN)
