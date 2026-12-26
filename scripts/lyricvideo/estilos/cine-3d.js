@@ -219,7 +219,7 @@ vec3 letra(vec2 u,float b){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec3(0);retu
 void main(){vec3 tot=vec3(0);vec2 u0=gl_FragCoord.xy/R;for(int a=0;a<3;a++){vec2 of=vec2(float(a)-1.,a==1?.33:-.17)*.33;vec2 uv=(2.*(gl_FragCoord.xy+of)-R)/R.y;vec3 ro=uRo,rd=rayo(uv);float t=0.;bool sale=true;vec3 p;
  for(int i=0;i<110;i++){p=ro+rd*t;float d=mapa(p);if(d<.0007*max(t,.5)){sale=false;break;}t+=d*.92;if(t>3.6||abs(p.x)>1.15)break;}
  vec3 c;if(sale){float vl=uVaho*step(.5,rd.x/max(length(rd.xz),.001));{vec3 w=ro+rd*((.80-ro.x)/rd.x);vl*=step(w.z+(w.y-.92)*1.03,.85);}vec2 q=u0+of/R;
-  if(vl>.5){float tv=(.80-ro.x)/rd.x;vec3 w=ro+rd*tv;vec2 tu=vec2(1.-(w.z+.27)/.77,(w.y-.985)/.44);vec3 l=letra(tu,1.);float le=max(l.r,max(l.g,l.b));
+  if(vl>.5){float tv=(.80-ro.x)/rd.x;vec3 w=ro+rd*tv;vec2 tu=vec2(1.-(w.z+.27)/.71,(w.y-.985)/.44);vec3 l=letra(tu,1.);float le=max(l.r,max(l.g,l.b));
    float va=.74+.26*fbm(w.zy*9.+20.);va*=.55+.45*smoothstep(1.45,1.0,w.y);vec3 nit=textureLod(A,q,0.).rgb,emp=textureLod(A,q+(vn(w.zy*160.)-.5)*.004,4.5).rgb;float f;vec3 lp=paso(f);
    c=mix(nit,emp*.85+vec3(.018,.022,.036)+f*vec3(.10,.085,.06)+uFlash*.12,va);vec2 gg=w.zy*48.+30.,gi=floor(gg);vec2 gj=h22(gi);float got=step(.78,h21(gi+5.))*smoothstep(.10+.22*gj.y,.02,length(fract(gg)-.3-.4*gj));c+=got*emp*.35;c+=l*vec3(.92,.80,.64)*(.75+.4*uHora);}
   else{c=textureLod(A,q,uPlaca.z>0.?.6:0.).rgb;if(uPlaca.z>0.){vec2 tu=(uv-uPlaca.xy)/vec2(uPlaca.z,uPlaca.z*.5)+.5;vec3 l=letra(tu,1.);l*=l*1.1;c=c*(1.-.45*clamp(textureLod(Ha,tu,0.).r*1.5,0.,1.)*step(abs(tu.x-.5),.5)*step(abs(tu.y-.5),.5))+l*.62+letra(tu+vec2(.004,-.012),.06)*vec3(.5,.8,1.);}
