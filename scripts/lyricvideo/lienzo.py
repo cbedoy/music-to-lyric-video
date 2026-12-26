@@ -94,7 +94,9 @@ const fs = require("fs"), [page, a, z] = process.argv.slice(1), text = fs.readFi
 const fake = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {}, data: [] }), set: (o, k, v) => (o[k] = v, true) });
 const document = { getElementById: () => ({ getContext: () => fake }), createElement: () => ({ getContext: () => fake }) };
 const code = text.slice(text.indexOf("const AUDIO"), text.indexOf("/* reloj */"));
-const escena = new Function("document", code + "; return escena;")(document);
+const { escena, dibuja } = new Function("document", code + "; return { escena, dibuja: typeof dibuja === 'function' ? dibuja : null };")(document);
+// Un error al dibujar deja el video congelado sin avisar: se ensaya cada medio segundo.
+if (dibuja) for (let n = Math.ceil(a * 2); n < z * 2; n++) try { dibuja(n / 2); } catch (e) { console.error(`en el segundo ${n / 2} no se puede dibujar: ${e.message}`); process.exit(1); }
 const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" ? flat(v, p + k + ".") : typeof v === "number" ? [[p + k, v]] : []);
 let before; const last = {}, out = [], frames = [], range = {};
 for (let n = Math.ceil(a * 30); n < z * 30; n++) frames.push([n / 30, Object.fromEntries(flat(escena(n / 30)))]);

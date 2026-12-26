@@ -5,7 +5,7 @@
 | `bedoy` (default) | siluetas planas, figuras de luz, un hilo que une, letra gruesa que gira | historias con personajes | se dibuja por canción: `references/art.md` |
 | `cine-3d` | lugares de noche con luz real, sin personajes; la letra es luz, vaho o neón | nocturnas, de ausencia | `cuarto`, `vidrio`, `ciudad` |
 | `pintura` | óleo de pinceladas gruesas; la letra va pintada | nostálgicas, íntimas, de paisaje | `habitacion`, `lago`, `tormenta` |
-| `grabado` | tinta, papel rasgado y dos colores; palabras recortadas; se mueve a saltos | rock, punk, rabia, ironía | `ojo`, `labios`, `rayos` |
+| `grabado` | tinta, papel rasgado y dos colores; palabras recortadas; se mueve a saltos | rock, punk, rabia, ironía | 13 láminas, abajo |
 | `tipografia` | sin dibujos: las palabras llenan el cuadro | rápidas, mucha letra, frases fuertes | `llora`, `estalla`, `llena`, `filas`, `ciudad`, `atraviesa`, `late` |
 
 Todos se hacen con código en la computadora de la persona: no gastan créditos. Exportar no gasta tokens; diseñar escenas nuevas sí.
@@ -33,6 +33,22 @@ const ESCENAS = { muelle(t, k, o) { ... } };      // escenas propias: pintura y 
 2. Mínimo dos escenas propias por canción, y paleta propia: es lo que evita que dos videos del mismo estilo parezcan el mismo.
 3. Ninguna toma pasa de 15 s sin que algo cambie, y el coro regresa a su lugar con algo más.
 4. En los instrumentales no hay letra: ahí la imagen tiene que sostenerse sola.
+
+### Láminas de `grabado`
+
+| Lámina | Sirve para |
+|---|---|
+| `ojo` · `rayos` | llanto, mirada; dos ojos que lanzan rayos (`rayos: [s]`) |
+| `labios` | beso, silencio, separación: se rasgan |
+| `pulmones` · `mano` | respirar, llenarse; humo que no se agarra |
+| `polilla` | presagio, noche, alguien que llega |
+| `rio` | llorar hasta inundar, irse en barco |
+| `cabeza` · `vortice` | obsesión, locura; caer adentro, instrumental |
+| `rosas` | dos que se mezclan, aroma, celos |
+| `luna` · `reloj` | sueño que se derrite; insomnio, espera |
+| `ciudad` | distancia, frío, título |
+
+Ajustes de una toma: `color: { papel, tinta, golpe, frio }` cambia la tinta solo ahí (papel oscuro y tinta clara da un negativo nocturno), `fondo` 0 a 4, `sitio`, `cam`, `titulo: [["NOMBRE", entra, sale, true]]` en los instrumentales y `cierra: s` para que el ojo se cierre. Reserva una paleta por sección para que el segundo coro no sea el primero repetido, y en el instrumental corta en los golpes de la banda. Los nombres de `mundo.js` no pueden repetir los del lienzo (`OCRE`, `mix`...). Líquido en rojo o vino parece sangre: `rio` va en azul.
 
 ### Escenas propias
 

@@ -18,7 +18,7 @@ STYLES = {
     "pintura": {"name": "Pintura al óleo", "looks": "pinceladas gruesas que respiran con la música; la letra va pintada", "suits": "nostálgicas, íntimas, de paisaje",
                 "scenes": ["habitacion", "lago", "tormenta"], "fonts": [("Playfair Display", 900)]},
     "grabado": {"name": "Grabado y collage", "looks": "tinta negra, papel rasgado y dos colores, como cartel de concierto; palabras recortadas", "suits": "rock, punk, irónicas, con rabia",
-                "scenes": ["ojo", "labios", "rayos"], "fonts": [("Archivo Black", 400), ("League Gothic", 400), ("Playfair Display", 900), ("Oswald", 700)]},
+                "scenes": ["ojo", "labios", "rayos", "pulmones", "mano", "polilla", "rio", "cabeza", "rosas", "luna", "reloj", "ciudad", "vortice"], "fonts": [("Archivo Black", 400), ("League Gothic", 400), ("Playfair Display", 900), ("Oswald", 700)]},
     "tipografia": {"name": "Tipografía pura", "looks": "sin dibujos: las palabras llenan el cuadro, lloran, estallan y forman la ciudad", "suits": "rápidas, con mucha letra o frases muy fuertes",
                    "scenes": ["llora", "estalla", "llena", "filas", "ciudad", "atraviesa", "late"], "fonts": [("League Gothic", 400), ("Archivo Black", 400)], "least": .1},
 }

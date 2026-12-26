@@ -76,6 +76,18 @@ def test_every_listed_scene_exists_in_its_kit():
         assert all(re.search(rf"\b{scene}\b\s*[:(]", code) for scene in STYLES[key]["scenes"]), key
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="sin node")
+def test_engraving_plates_draw_with_their_options_and_never_leak_colors(project, tmp_path):  # noqa: F811
+    folder = tmp_path / "salida"
+    (folder / "compositions").mkdir(parents=True)
+    scenes = STYLES["grabado"]["scenes"]
+    takes = [{"a": i, "z": i + 1, "escena": s, "rayos": [i + .2], "cierra": i + .3, "color": {"golpe": "#112233"}, "titulo": [["HOLA", i, i + 1, True]]} for i, s in enumerate(scenes)]
+    source = tmp_path / "mundo.js"
+    source.write_text(f"const TOMAS = {json.dumps(takes)};")
+    Film("mundo", "grabado", source, len(takes), 0, project.root).write(folder)
+    assert jumps(folder / "compositions/mundo.html", len(takes), 0) == []
+
+
 def test_style_command_saves_and_refuses_after_the_video_exists(project, capsys):  # noqa: F811
     root = str(project.root)
     assert main(["style", root]) == 0 and "-> bedoy (default)" in capsys.readouterr().out
@@ -101,3 +113,15 @@ def test_sample_never_touches_the_song_or_its_video(project):  # noqa: F811
         sample(project, "tipografia", 1.5, 20, run)
     with pytest.raises(UserError, match="a mano"):
         sample(project, "bedoy", 0, 1, run)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sin node")
+def test_a_drawing_error_is_reported_with_its_second(project, tmp_path):  # noqa: F811
+    folder = tmp_path / "salida"
+    (folder / "compositions").mkdir(parents=True)
+    source = tmp_path / "mundo.js"
+    source.write_text('const TOMAS = [{ a: 0, z: 2, escena: "ojo" }, { a: 2, z: 4, escena: "noexiste" }];')
+    film = Film("mundo", "grabado", source, 4, 0, project.root)
+    with pytest.raises(SystemExit, match=r"segundo 2\b.*noexiste"):
+        film.write(folder)
+        jumps(folder / "compositions/mundo.html", 4)
