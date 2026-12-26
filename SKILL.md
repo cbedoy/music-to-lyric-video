@@ -7,7 +7,7 @@ description: Use when the user wants a lyric video, karaoke video or video con l
 
 Convierte una canción en un video con letra cinética: cada palabra entra cuando se canta, sobre arte que nace de lo que la canción significa. Hay cinco estilos; el de la casa es Bedoy. La letra correcta va antes que el arte: un error de letra arruina el video y obliga a exportar otra vez.
 
-Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash ~/.claude/skills/music-to-lyric-video/scripts/music-to-lyric-video "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
+Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash "${CLAUDE_SKILL_DIR}/scripts/music-to-lyric-video" "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
 
 ## Qué pedir
 
@@ -59,6 +59,10 @@ Siempre pregunta el estilo; nunca lo elijas en silencio. Presenta los cinco de `
 
 Da la ruta del MP4 y de `youtube/descripcion.txt`, qué se ve en dos o tres frases y los minutos dudosos de la letra. Di que no puedes oír el video: la sincronía la confirma la persona.
 
+### Evidencia
+
+Solo para el autor de la skill, en su repositorio `cbedoy/music-to-lyric-video`; en cualquier otra instalación, sáltalo. Cuando la persona apruebe el video, agrega su mejor momento a la galería de la skill con `lv evidence PROYECTO --at S --alt "..."`. Sigue antes «El sitio se documenta solo» en `AGENTS.md`: ahí están las reglas de letra ajena y de publicación.
+
 ### Créditos
 
 Todo se hace con código, sin costo. Imágenes con IA (Higgsfield) solo si las piden: muestra antes el costo y el saldo, y espera un sí. Esto vale también en modo sin paradas.
@@ -83,7 +87,9 @@ Esto es para Bedoy. Los otros estilos dibujan su propia letra dentro del arte (`
 
 ## Firma y datos del autor
 
-`signature.json` guarda el texto (puede llevar un emoji en medio), los emojis del final (o vacío), el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s, solo si la letra termina al menos 1.5 s antes de ese tramo. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
+La firma de cada persona va en `~/.config/music-to-lyric-video/signature.json`, con el formato de `signature.json` de esta carpeta (que es la del autor de la skill). Como plugin, el comando se niega a firmar con la del autor: pide a la persona sus datos y guárdalos ahí, sin `made_with`. Avísale entonces que sus videos llevan también, pequeño, el crédito «Skill made by Bedoy 🌶️ 🇲🇽», en pantalla, en los datos del MP4 y en la descripción. No lo quites ni lo edites.
+
+La firma guarda el texto (puede llevar un emoji en medio), los emojis del final (o vacío), el autor y sus enlaces. `video` pone la firma pequeña durante todo el video y grande en los últimos 7 s, solo si la letra termina al menos 1.5 s antes de ese tramo. `export` escribe autor, LinkedIn y GitHub en el MP4 y acredita la música a su artista. Usa siempre `lv export`: `lv hf render` no escribe esos datos.
 
 YouTube, Instagram y TikTok borran los metadatos al subir. Recuérdale a la persona poner los enlaces en la descripción.
 

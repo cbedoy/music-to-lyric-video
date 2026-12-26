@@ -55,6 +55,10 @@ Every picture is a function of time. Second 42 always looks the same, whichever 
 - `signature.json` supplies the on-screen signature and the author data inside the file.
 - `youtube` prepares the title, description, tags, subtitles and thumbnail. Uploading is a separate step that you have to ask for.
 
+## How the gallery stays current
+
+When a video is approved, `evidence` cuts a silent clip of up to five seconds and adds it to the site and the README. It refuses moments with visible lyrics unless the song belongs to the author. Pushing to `main` publishes [the site](https://music-to-lyric-video.vercel.app).
+
 ## Where things live
 
 | Path | What it holds |
@@ -63,6 +67,7 @@ Every picture is a function of time. Second 42 always looks the same, whichever 
 | `references/` | How to interpret, draw, choose styles, format lyrics and publish |
 | `scripts/lyricvideo/` | Lyrics, timing, lettering, export and YouTube code |
 | `scripts/lyricvideo/estilos/` | The engines of the four extra styles |
+| `site/` | The public page and its gallery, listed in `evidence.json` |
 | `examples/` | The art code of three real videos in the Bedoy style |
 | `tests/` | Automated tests |
 | `~/ai/music-to-video/<song>/` | Your songs and videos, outside this repository |

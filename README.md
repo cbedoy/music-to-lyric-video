@@ -2,9 +2,11 @@
 
 A Claude Code skill that turns a song into a lyric video. Every word appears when it is sung, and the art comes from what the song means.
 
+**[See it in motion](https://music-to-lyric-video.vercel.app)**
+
 All the art is drawn with code. No image or video generator is used unless you ask for one.
 
-![An engraved pair of eyes shooting red lightning while torn-paper words land one by one](docs/images/style-grabado.webp)
+![An engraved pair of eyes shooting red lightning while torn-paper words land one by one](site/images/style-grabado.webp)
 
 > I'm a musician who always wanted lyric videos for my own projects, but never had the time or found it simple enough. So I built this with Claude. [Read the full story](docs/why.md).
 
@@ -23,9 +25,9 @@ The same moment of "Chicago" by Morfema, drawn five ways. The clips are silent.
 
 | | |
 |---|---|
-| **Bedoy** (default)<br>Flat figures, light and spinning letters<br>![Bedoy style](docs/images/style-bedoy.webp) | **Cine 3D**<br>Night places with real light; words made of neon<br>![Cine 3D style](docs/images/style-cine-3d.webp) |
-| **Pintura**<br>Thick oil brushstrokes; painted words<br>![Pintura style](docs/images/style-pintura.webp) | **Grabado**<br>Ink, torn paper and cut-out words<br>![Grabado style](docs/images/style-grabado.webp) |
-| **Tipografía**<br>No drawings: words fill the frame<br>![Tipografía style](docs/images/style-tipografia.webp) | |
+| **Bedoy** (default)<br>Flat figures, light and spinning letters<br>![Bedoy style](site/images/style-bedoy.webp) | **Cine 3D**<br>Night places with real light; words made of neon<br>![Cine 3D style](site/images/style-cine-3d.webp) |
+| **Pintura**<br>Thick oil brushstrokes; painted words<br>![Pintura style](site/images/style-pintura.webp) | **Grabado**<br>Ink, torn paper and cut-out words<br>![Grabado style](site/images/style-grabado.webp) |
+| **Tipografía**<br>No drawings: words fill the frame<br>![Tipografía style](site/images/style-tipografia.webp) | |
 
 Bedoy works in 1920×1080 and 1080×1920. The other four are made for 1920×1080.
 
@@ -33,22 +35,26 @@ The `sample` command exports the same excerpt of your song in several styles, so
 
 ## Gallery
 
-Instrumental moments from videos made with the skill:
+Moments from videos made with the skill:
 
+<!-- evidence:start -->
 | | |
 |---|---|
-| **Continuous canvas** · "Al Pasar"<br>![Two figures of light dancing in front of a sunset](docs/images/bedoy-canvas.webp) | **Night neon** · "Las Luces de Esta Ciudad"<br>![A neon city map set like a dinner table](docs/images/bedoy-neon.webp) |
-| **Cut paper** · "Cielos Que Lloran"<br>![A paper boat crossing a storm](docs/images/bedoy-paper.webp) | **Two souls in a crowd** · "Llama Gemela"<br>![An orange and a teal figure glowing in a crowd](docs/images/bedoy-souls.webp) |
-| **Road scenes, Cine 3D** · "Canciones de Carretera"<br>![An empty car seat, then lightning over a desert](docs/images/cine-3d-road.webp) | **Own palette, Grabado** · "Dig It"<br>![An engraved rabbit with spiral eyes](docs/images/grabado-green.webp) |
+| **Canciones de Carretera** · Kar Accidents<br>Cine 3D, road scenes<br>![An empty car seat, then lightning over a desert](site/images/cine-3d-road.webp) | **Dig It** · Bring Me The Horizon<br>Grabado, its own palette<br>![An engraved rabbit with spiral eyes](site/images/grabado-green.webp) |
+| **Al Pasar** · Morfema<br>Bedoy, continuous canvas<br>![Two figures of light dancing in front of a sunset](site/images/bedoy-canvas.webp) | **Las Luces de Esta Ciudad** · División Minúscula<br>Bedoy, night neon<br>![A neon city map set like a dinner table](site/images/bedoy-neon.webp) |
+| **Cielos Que Lloran** · Insite<br>Bedoy, cut paper<br>![A paper boat crossing a storm](site/images/bedoy-paper.webp) | **Llama Gemela** · Odisseo<br>Bedoy, figures of light<br>![An orange and a teal figure glowing in a crowd](site/images/bedoy-souls.webp) |
+
+All clips are silent. The videos for songs by Bring Me The Horizon, División Minúscula, Insite, Kar Accidents and Odisseo are fan-made, not official, and imply no endorsement by the artists.
+<!-- evidence:end -->
 
 And some frames:
 
 | | | |
 |---|---|---|
-| ![Spiral eye](docs/images/still-spiral.jpg) | ![Torn lips over a city](docs/images/still-lips.jpg) | ![Red and blue roses](docs/images/still-roses.jpg) |
-| ![Burning cards on a road](docs/images/still-cards.jpg) | ![Lightning, cards and a wolf](docs/images/still-storm.jpg) | ![A wolf on the road](docs/images/still-wolf.jpg) |
+| ![Spiral eye](site/images/still-spiral.jpg) | ![Torn lips over a city](site/images/still-lips.jpg) | ![Red and blue roses](site/images/still-roses.jpg) |
+| ![Burning cards on a road](site/images/still-cards.jpg) | ![Lightning, cards and a wolf](site/images/still-storm.jpg) | ![A wolf on the road](site/images/still-wolf.jpg) |
 
-"Chicago" and "Al Pasar" are by Morfema. The other songs are by División Minúscula, Insite, Odisseo, Kar Accidents and Bring Me The Horizon: those videos are fan-made, not official, and imply no endorsement by the artists.
+The first three frames are from "Chicago" by Morfema. The last three are from "Canciones de Carretera" by Kar Accidents.
 
 ## Requirements
 
@@ -62,14 +68,23 @@ No MCP server is required.
 
 ## Install
 
+First, the tools:
+
 ```bash
 brew install uv ffmpeg yt-dlp node@22
-git clone git@github.com:cbedoy/music-to-lyric-video.git
-mkdir -p ~/.claude/skills
-ln -s "$PWD/music-to-lyric-video" ~/.claude/skills/music-to-lyric-video
-music-to-lyric-video/scripts/music-to-lyric-video setup        # lists the downloads, about 2.5 GB
-music-to-lyric-video/scripts/music-to-lyric-video setup --yes  # downloads them
+npx hyperframes skills update
 ```
+
+Then, inside Claude Code:
+
+```text
+/plugin marketplace add cbedoy/music-to-lyric-video
+/plugin install music-to-lyric-video@bedoy
+```
+
+The repository is private for now, so this works only with access to it. On your first song, Claude lists what it needs to download, about 2.5 GB, and waits for your yes.
+
+To work on the skill itself, clone the repository and link it: `ln -s "$PWD/music-to-lyric-video" ~/.claude/skills/music-to-lyric-video`.
 
 ## Use
 
@@ -83,7 +98,9 @@ Songs, lyrics and videos are stored in `~/ai/music-to-video/`, outside this repo
 
 ## Make it yours
 
-Edit [`signature.json`](signature.json) before your first video. It holds the on-screen signature, the author's name and links written into each MP4, and the credit line for the YouTube description. **It ships with the original author's details.**
+The first time, Claude asks for your signature and saves it in `~/.config/music-to-lyric-video/signature.json`. It holds the on-screen text, the author's name and links written into each MP4, and the credit line for YouTube. Use [`signature.json`](signature.json) as the format. **If you clone the repository instead of installing the plugin, create that file first: the copy here has the original author's details.**
+
+Your videos also carry a small credit to the skill's author, "Skill made by Bedoy 🌶️ 🇲🇽", next to your signature. The MP4 details and the YouTube description credit the skill too. Please keep it.
 
 ## Privacy
 

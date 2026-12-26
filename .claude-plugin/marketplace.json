@@ -1,0 +1,8 @@
+{
+  "name": "bedoy",
+  "owner": { "name": "Carlos Cervantes Bedoy" },
+  "description": "Claude Code skills by Bedoy",
+  "plugins": [
+    { "name": "music-to-lyric-video", "source": "./", "description": "Turn a song into a lyric video, with art drawn in code." }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "file": "cine-3d-road",
+    "track": "Canciones de Carretera",
+    "artist": "Kar Accidents",
+    "style": "cine-3d",
+    "technique": "Cine 3D, road scenes",
+    "alt": "An empty car seat, then lightning over a desert",
+    "own": false,
+    "date": "2026-12-26"
+  },
+  {
+    "file": "grabado-green",
+    "track": "Dig It",
+    "artist": "Bring Me The Horizon",
+    "style": "grabado",
+    "technique": "Grabado, its own palette",
+    "alt": "An engraved rabbit with spiral eyes",
+    "own": false,
+    "date": "2026-12-26"
+  },
+  {
+    "file": "bedoy-canvas",
+    "track": "Al Pasar",
+    "artist": "Morfema",
+    "style": "bedoy",
+    "technique": "Bedoy, continuous canvas",
+    "alt": "Two figures of light dancing in front of a sunset",
+    "own": true,
+    "date": "2026-12-25"
+  },
+  {
+    "file": "bedoy-neon",
+    "track": "Las Luces de Esta Ciudad",
+    "artist": "División Minúscula",
+    "style": "bedoy",
+    "technique": "Bedoy, night neon",
+    "alt": "A neon city map set like a dinner table",
+    "own": false,
+    "date": "2026-12-25"
+  },
+  {
+    "file": "bedoy-paper",
+    "track": "Cielos Que Lloran",
+    "artist": "Insite",
+    "style": "bedoy",
+    "technique": "Bedoy, cut paper",
+    "alt": "A paper boat crossing a storm",
+    "own": false,
+    "date": "2026-12-25"
+  },
+  {
+    "file": "bedoy-souls",
+    "track": "Llama Gemela",
+    "artist": "Odisseo",
+    "style": "bedoy",
+    "technique": "Bedoy, figures of light",
+    "alt": "An orange and a teal figure glowing in a crowd",
+    "own": false,
+    "date": "2026-12-25"
+  }
+]

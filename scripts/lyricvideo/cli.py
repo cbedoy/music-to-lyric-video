@@ -240,6 +240,19 @@ def cmd_youtube_login(args) -> None:
     print("Cuenta de YouTube conectada")
 
 
+def cmd_evidence(args) -> None:
+    from .site import add
+
+    entry = add(Project.load(args.project), args.at, args.length, args.alt, args.technique, args.own, args.video)
+    print(f"Agregado al sitio y al README: {entry['track']} ({entry['file']}). Revisa site/index.html y haz commit.")
+
+
+def cmd_site(args) -> None:
+    from .site import build
+
+    print("\n".join(f"Actualizado {page}" for page in build()) or "El sitio y el README ya estaban al día")
+
+
 def cmd_download_models(args) -> None:
     from . import engine
 
@@ -332,6 +345,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser("youtube-login", help="conecta la cuenta de YouTube; lo corre la persona")
     p.set_defaults(run=cmd_youtube_login)
+
+    p = commands.add_parser("evidence", help="agrega un fragmento mudo de un video a la galería del sitio y del README")
+    p.add_argument("project", type=Path)
+    p.add_argument("--at", type=float, required=True, help="segundo donde empieza")
+    p.add_argument("--length", type=float, default=4.5, help="5 como máximo")
+    p.add_argument("--alt", required=True, help="qué se ve, en inglés")
+    p.add_argument("--technique", help="por ejemplo «Cine 3D, road scenes»; sin esto, el nombre del estilo")
+    p.add_argument("--own", action="store_true", help="la canción es de la persona: puede verse la letra")
+    p.add_argument("--video", type=Path, help="MP4 a usar, si ya no está en la carpeta de la canción")
+    p.set_defaults(run=cmd_evidence)
+
+    p = commands.add_parser("site", help="rehace la galería después de editar site/evidence.json a mano")
+    p.set_defaults(run=cmd_site)
 
     p = commands.add_parser("download-models")
     p.add_argument("model", nargs="?", default="large-v3-turbo")

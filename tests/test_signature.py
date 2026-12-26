@@ -98,3 +98,51 @@ def test_video_needs_approved_lyrics_and_any_change_asks_again(project):  # noqa
     project.lyrics_json.write_text(json.dumps(doc))
     with pytest.raises(UserError, match="approve"):
         require_approved(project)
+
+
+def test_each_person_signs_with_their_own_file(tmp_path, monkeypatch):
+    from lyricvideo import signature
+
+    own = tmp_path / "signature.json"
+    monkeypatch.setattr(signature, "OWN", own)
+    assert load_signature()["author"] == json.loads((signature.SKILL / "signature.json").read_text())["author"]
+    own.write_text(json.dumps(SIGN))
+    assert load_signature() == SIGN
+
+
+def test_an_installed_plugin_never_signs_as_its_author(tmp_path, monkeypatch):
+    from lyricvideo import signature
+
+    monkeypatch.setattr(signature, "OWN", tmp_path / "signature.json")
+    monkeypatch.setattr(signature, "SKILL", tmp_path / ".claude/plugins/cache/bedoy/music-to-lyric-video/1.0.0")
+    with pytest.raises(UserError, match="firma"):
+        load_signature()
+
+
+def test_the_plugin_and_its_marketplace_agree():
+    from lyricvideo.signature import SKILL
+
+    plugin, market = (json.loads((SKILL / ".claude-plugin" / f).read_text()) for f in ("plugin.json", "marketplace.json"))
+    assert market["plugins"][0]["name"] == plugin["name"] == "music-to-lyric-video" and market["plugins"][0]["source"] == "./"
+    page = (SKILL / "site/index.html").read_text()
+    assert f"{plugin['name']}@{market['name']}" in page and f"{plugin['name']}@{market['name']}" in (SKILL / "README.md").read_text()
+
+
+def test_the_skill_author_is_credited_in_every_other_persons_video(project):  # noqa: F811
+    from lyricvideo.signature import CREDIT, MADE_WITH
+    from lyricvideo.youtube import _describe
+
+    folder = create_video(project, vertical=False, run=fake_init)
+    write_signature(project, folder, (1920, 1080), {**SIGN, "credit": "", "made_with": ""})
+    page = (folder / "compositions/signature.html").read_text()
+    assert page.count(CREDIT) == page.count(SIGN["text"]) >= 1
+    assert MADE_WITH in metadata(project, SIGN)["comment"]
+    assert MADE_WITH in _describe(project, "A - B", "A", "B", {**SIGN, "made_with": ""})
+
+
+def test_the_skill_author_is_not_credited_twice(project):  # noqa: F811
+    from lyricvideo.signature import CREDIT, MADE_WITH
+
+    folder = create_video(project, vertical=False, run=fake_init)
+    assert CREDIT not in (folder / "compositions/signature.html").read_text()
+    assert MADE_WITH not in metadata(project, load_signature())["comment"]

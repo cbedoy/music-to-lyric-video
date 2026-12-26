@@ -18,7 +18,7 @@ from pathlib import Path
 from .approval import require_approved
 from .project import Project, UserError
 from .reference import guess_song
-from .signature import load_signature
+from .signature import MADE_WITH, load_signature, made_by_others
 
 AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
@@ -66,6 +66,7 @@ def _describe(project: Project, name: str, artist: str, track: str, sign: dict) 
              f"🎧 Canción original: https://youtu.be/{source[1]}" if source else "",
              f"{sign['text']} {sign['emojis']}".strip() + "\n" + "\n".join(f"{k}: {v}" for k, v in sign["links"].items()),
              f"🛠️ {sign['made_with']}" if sign.get("made_with") else "",
+             f"🌶️ 🇲🇽 {MADE_WITH}" if made_by_others(sign) else "",
              f"Música y letra: {artist or 'sus autores'}. Todos los derechos de la canción son de sus titulares.\n"
              f"Video, animación y arte: {sign['author']}. Video hecho por un fan, sin relación oficial con el artista.",
              _hashtags(artist, track, "LyricVideo", "VideoConLetra")]
