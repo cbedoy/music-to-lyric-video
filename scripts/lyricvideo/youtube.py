@@ -37,9 +37,9 @@ def _render(project: Project, vertical: bool) -> Path:
     found = sorted((project.root / ("video-vertical" if vertical else "video") / "renders").glob(f"{project.data['slug']}*.mp4"),
                    key=lambda p: p.stat().st_mtime)
     if not found:
-        raise UserError(f"No hay video exportado. Corre primero: lyric-video export {project.root}")
+        raise UserError(f"No hay video exportado. Corre primero: music-to-lyric-video export {project.root}")
     if found[-1].stat().st_mtime < project.lyrics_json.stat().st_mtime:
-        raise UserError(f"La letra cambió después de exportar el video. Corre otra vez: lyric-video export {project.root}")
+        raise UserError(f"La letra cambió después de exportar el video. Corre otra vez: music-to-lyric-video export {project.root}")
     return found[-1]
 
 
@@ -159,7 +159,7 @@ def _token(**form) -> dict:
     form.update(client_id=client["client_id"], client_secret=client.get("client_secret", ""))
     code, _, body = _request("POST", TOKEN, urllib.parse.urlencode(form).encode(), Content_Type="application/x-www-form-urlencoded")
     if code != 200:
-        raise _fail("Google no dio permiso; si caducó, corre otra vez lyric-video youtube-login", code, body)
+        raise _fail("Google no dio permiso; si caducó, corre otra vez music-to-lyric-video youtube-login", code, body)
     return json.loads(body)
 
 
@@ -197,7 +197,7 @@ def login(browser=webbrowser.open) -> None:
         raise UserError(f"No se completó el permiso: {answer.get('error', 'se acabó el tiempo')}")
     token = _token(grant_type="authorization_code", code=answer["code"], code_verifier=verifier, redirect_uri=home)
     if "refresh_token" not in token:
-        raise UserError("Google no entregó un permiso duradero. Corre otra vez lyric-video youtube-login")
+        raise UserError("Google no entregó un permiso duradero. Corre otra vez music-to-lyric-video youtube-login")
     path = CONFIG / "youtube-token.json"
     path.unlink(missing_ok=True)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
@@ -207,7 +207,7 @@ def login(browser=webbrowser.open) -> None:
 def _access() -> str:
     path = CONFIG / "youtube-token.json"
     if not path.exists():
-        raise UserError("Falta conectar tu cuenta de YouTube. Corre: lyric-video youtube-login")
+        raise UserError("Falta conectar tu cuenta de YouTube. Corre: music-to-lyric-video youtube-login")
     return "Bearer " + _token(grant_type="refresh_token", refresh_token=json.loads(path.read_text())["refresh_token"])["access_token"]
 
 
@@ -264,7 +264,7 @@ def upload(project: Project, vertical: bool) -> tuple[str, list[str]]:
     folder = _folder(project, vertical)
     path, done_path = folder / "video.json", folder / "subido.json"
     if not path.exists():
-        raise UserError(f"Primero prepara y revisa los datos: lyric-video youtube {project.root}")
+        raise UserError(f"Primero prepara y revisa los datos: music-to-lyric-video youtube {project.root}")
     info = json.loads(path.read_text(encoding="utf-8"))
     _validate(info)
     done = json.loads(done_path.read_text(encoding="utf-8")) if done_path.exists() else {}

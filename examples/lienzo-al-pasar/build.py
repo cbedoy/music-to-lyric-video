@@ -1,4 +1,4 @@
-"""Dos sombras: arriba camina una persona, abajo siempre van dos. Correr: lyric-video art PROYECTO"""
+"""Dos sombras: arriba camina una persona, abajo siempre van dos. Correr: music-to-lyric-video art PROYECTO"""
 from pathlib import Path
 
 from lyricvideo.lienzo import World, publish

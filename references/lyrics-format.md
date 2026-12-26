@@ -19,11 +19,11 @@
 - `x2` o `(x2)` repite una sección o una línea.
 - Entre paréntesis van las voces de fondo. Se muestran, pero más discretas.
 - Debe decir lo que se canta en esta grabación, incluidas las repeticiones.
-- Al corregirla, vuelve a correr `lyric-video lyrics PROYECTO`: alinea otra vez sin separar la voz de nuevo.
+- Al corregirla, vuelve a correr `music-to-lyric-video lyrics PROYECTO`: alinea otra vez sin separar la voz de nuevo.
 
 ## `lyrics.json`: los tiempos
 
-Lo genera `lyric-video lyrics` y es la única fuente de tiempos del video. No se edita a mano: para mover una frase usa `lyric-video move PROYECTO l047 196.02 [fin]`.
+Lo genera `music-to-lyric-video lyrics` y es la única fuente de tiempos del video. No se edita a mano: para mover una frase usa `music-to-lyric-video move PROYECTO l047 196.02 [fin]`.
 
 ```json
 {"version": 1, "language": "es", "duration": 201.4, "source": "provided",
@@ -38,4 +38,4 @@ Lo genera `lyric-video lyrics` y es la única fuente de tiempos del video. No se
 
 ## `reference.json`: la letra publicada
 
-Lo guarda `lyric-video lyrics` cuando encuentra la canción en lrclib.net: inicio y fin de cada frase, ya ajustados a esta grabación, y `differences` con lo que se había oído distinto. `timed: false` significa que solo sirvió el texto, porque los tiempos eran de otra versión.
+Lo guarda `music-to-lyric-video lyrics` cuando encuentra la canción en lrclib.net: inicio y fin de cada frase, ya ajustados a esta grabación, y `differences` con lo que se había oído distinto. `timed: false` significa que solo sirvió el texto, porque los tiempos eran de otra versión.

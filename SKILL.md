@@ -1,13 +1,13 @@
 ---
-name: lyric-video
+name: music-to-lyric-video
 description: Use when the user wants a lyric video, karaoke video or video con letra for a song, gives an MP3, WAV or YouTube link to turn into a video, or wants to fix the lyrics, timing, art, signature or export of one, or upload it to YouTube. Triggers include "hazme un lyric video", "video con la letra de esta canción", "karaoke de esta rola", "la letra va desfasada", "hazlo vertical", "súbelo a YouTube". Not for only downloading audio (yt-down).
 ---
 
-# lyric-video
+# music-to-lyric-video
 
 Convierte una canción en un video con letra cinética: cada palabra entra cuando se canta, sobre arte que nace de lo que la canción significa. La letra correcta va antes que el arte: un error de letra arruina el video y obliga a exportar otra vez.
 
-Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash ~/.claude/skills/lyric-video/scripts/lyric-video "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
+Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash ~/.claude/skills/music-to-lyric-video/scripts/music-to-lyric-video "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
 
 ## Qué pedir
 

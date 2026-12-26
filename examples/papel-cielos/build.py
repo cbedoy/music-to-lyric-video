@@ -1,4 +1,4 @@
-"""El cuento de papel. Correr: lyric-video art PROYECTO"""
+"""El cuento de papel. Correr: music-to-lyric-video art PROYECTO"""
 import math
 import random
 from pathlib import Path

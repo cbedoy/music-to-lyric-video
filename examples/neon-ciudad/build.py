@@ -1,4 +1,4 @@
-"""La ventana encendida + cena para dos. Correr: lyric-video art PROYECTO"""
+"""La ventana encendida + cena para dos. Correr: music-to-lyric-video art PROYECTO"""
 from pathlib import Path
 
 from lyricvideo.neon import *

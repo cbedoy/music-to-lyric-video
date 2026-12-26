@@ -8,7 +8,7 @@ from pathlib import Path
 from .captions import video_folder
 from .project import Project, UserError
 
-COMMAND = Path(__file__).resolve().parents[1] / "lyric-video"
+COMMAND = Path(__file__).resolve().parents[1] / "music-to-lyric-video"
 
 
 def evenly(duration: float, count: int) -> list[float]:
@@ -52,7 +52,7 @@ def look(project: Project, times: list[float] | None, vertical: bool, final: boo
     if final:
         made = sorted((folder / "renders").glob("*.mp4"), key=lambda p: p.stat().st_mtime)
         if not made:
-            raise UserError(f"No hay video exportado. Corre primero: lyric-video export {project.root}")
+            raise UserError(f"No hay video exportado. Corre primero: music-to-lyric-video export {project.root}")
         return sheet([(t, made[-1]) for t in times], folder / "revision-final.jpg"), {"file": str(made[-1]), **facts(made[-1])}
     run = subprocess.run([str(COMMAND), "hf", "snapshot", "--at", ",".join(map(str, times))], cwd=folder, capture_output=True, text=True)
     taken = sorted((folder / ".hyperframes/artifacts/snapshots").glob("*/"), key=lambda p: p.stat().st_mtime)

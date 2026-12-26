@@ -29,7 +29,7 @@ def guess_song(title: str) -> tuple[str, str]:
 
 def _fetch(params: dict) -> list[dict]:
     fields = [part for k, v in params.items() for part in ("--data-urlencode", f"{k}={v}")]
-    result = subprocess.run(["curl", "-sSf", "-m", "20", "-A", "lyric-video", "-G", API, *fields],
+    result = subprocess.run(["curl", "-sSf", "-m", "20", "-A", "music-to-lyric-video", "-G", API, *fields],
                             capture_output=True, text=True)
     if result.returncode != 0:
         raise OSError(result.stderr.strip() or "LRCLIB no respondió")

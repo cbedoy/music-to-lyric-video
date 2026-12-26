@@ -85,9 +85,9 @@ def test_edited_text_needs_new_times_before_approval(project):  # noqa: F811
     run_lyrics(project, engine(), None, None)
     approve(project)
     project.lyrics_txt.write_text("otra letra")
-    with pytest.raises(UserError, match="lyric-video lyrics"):
+    with pytest.raises(UserError, match="music-to-lyric-video lyrics"):
         require_approved(project)
-    with pytest.raises(UserError, match="lyric-video lyrics"):
+    with pytest.raises(UserError, match="music-to-lyric-video lyrics"):
         approve(project)
 
 

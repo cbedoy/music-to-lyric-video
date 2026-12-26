@@ -90,7 +90,7 @@ def build_captions(doc: dict, style: dict, size: tuple[int, int]) -> str:
                 f'style="{small}top:{look["y"] + 2.5}%"><div id="nin-{line["id"]}">{words}</div></div>')
             lines_in.append([f"nin-{line['id']}", window["preview"], window["enter"]])
     newline = "\n    "
-    return f"""<!-- Generado por `lyric-video captions`; los cambios de aspecto van en {STYLE_FILE} -->
+    return f"""<!-- Generado por `music-to-lyric-video captions`; los cambios de aspecto van en {STYLE_FILE} -->
 <template>
   <style>
     #root {{ position: absolute; inset: 0; }}
@@ -132,7 +132,7 @@ def video_folder(project: Project, vertical: bool) -> Path:
 def write_captions(project: Project, vertical: bool) -> Path:
     folder = video_folder(project, vertical)
     if not folder.is_dir():
-        raise UserError(f"Falta el proyecto de video. Corre primero: lyric-video video {project.root}")
+        raise UserError(f"Falta el proyecto de video. Corre primero: music-to-lyric-video video {project.root}")
     doc = json.loads(project.lyrics_json.read_text(encoding="utf-8"))
     try:
         style = {**DEFAULT_STYLE, **json.loads((folder / STYLE_FILE).read_text(encoding="utf-8"))}

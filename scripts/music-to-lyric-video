@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Punto de entrada de la skill lyric-video.
+# Punto de entrada de la skill music-to-lyric-video.
 set -euo pipefail
 
 SELF="$0"
@@ -58,7 +58,7 @@ setup() {
 	[ "$missing" = 0 ] || return 1
 	[ "$pending" = 1 ] || return 0
 	if [ "$yes" != "--yes" ]; then
-		echo "Nada descargado. Para instalar: lyric-video setup --yes"
+		echo "Nada descargado. Para instalar: music-to-lyric-video setup --yes"
 		return 0
 	fi
 	uv sync --project "$SKILL"
@@ -83,7 +83,7 @@ test)
 	;;
 *)
 	if [ ! -e "$CACHE/venv/.lyric-video-ready" ]; then
-		echo "Falta instalar la skill. Corre: lyric-video setup" >&2
+		echo "Falta instalar la skill. Corre: music-to-lyric-video setup" >&2
 		exit 2
 	fi
 	exec uv run --project "$SKILL" python -m lyricvideo.cli "$@"

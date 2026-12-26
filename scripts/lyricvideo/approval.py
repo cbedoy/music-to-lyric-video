@@ -9,7 +9,7 @@ from .project import Project, UserError
 def _same_text(project: Project) -> None:
     timed = project.data["steps"].get("lyrics_text")
     if timed and project.lyrics_txt.exists() and text_hash(project.lyrics_txt.read_text(encoding="utf-8")) != timed:
-        raise UserError(f"lyrics.txt cambió y sus tiempos no. Corre primero: lyric-video lyrics {project.root}")
+        raise UserError(f"lyrics.txt cambió y sus tiempos no. Corre primero: music-to-lyric-video lyrics {project.root}")
 
 
 def _fingerprint(project: Project) -> str:
@@ -20,7 +20,7 @@ def _fingerprint(project: Project) -> str:
 
 def approve(project: Project) -> None:
     if not project.lyrics_json.exists():
-        raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
+        raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     _same_text(project)
     project.mark("approved", _fingerprint(project))
     project.save()
@@ -29,5 +29,5 @@ def approve(project: Project) -> None:
 def require_approved(project: Project) -> None:
     _same_text(project)
     if project.lyrics_json.exists() and not project.is_fresh("approved", _fingerprint(project)):
-        raise UserError("La letra no está aprobada (o cambió desde entonces). Revísala con `lyric-video check` "
-                        f"y, cuando la persona la dé por buena, corre: lyric-video approve {project.root}")
+        raise UserError("La letra no está aprobada (o cambió desde entonces). Revísala con `music-to-lyric-video check` "
+                        f"y, cuando la persona la dé por buena, corre: music-to-lyric-video approve {project.root}")

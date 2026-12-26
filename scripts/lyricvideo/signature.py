@@ -9,7 +9,7 @@ from .project import Project, UserError
 from .reference import guess_song
 
 SKILL = Path(__file__).resolve().parents[2]
-COMMAND = SKILL / "scripts/lyric-video"
+COMMAND = SKILL / "scripts/music-to-lyric-video"
 HOST = '<div id="signature"'
 CARD = 7.0                  # la firma grande ocupa el final, si ya no hay letra
 
@@ -34,7 +34,7 @@ def write_signature(project: Project, folder: Path, size: tuple[int, int], sign:
     moves = f"""
     tl.to("#sign-in", {{ opacity: 0, duration: 0.4 }}, {card - .5:.3f});
     tl.fromTo("#sign-end-in", {{ opacity: 0, scale: 0.6, rotation: -5 }}, {{ opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.6)" }}, {card:.3f});""" if card else ""
-    (folder / "compositions/signature.html").write_text(f"""<!-- Generado por lyric-video desde signature.json -->
+    (folder / "compositions/signature.html").write_text(f"""<!-- Generado por music-to-lyric-video desde signature.json -->
 <template>
   <style>
     #root {{ position: absolute; inset: 0; font-family: 'Montserrat', sans-serif; font-weight: 700; color: #fff; }}
@@ -83,10 +83,10 @@ def export(project: Project, vertical: bool, sign: dict | None = None, run=subpr
 
     folder = video_folder(project, vertical)
     if not (folder / "index.html").exists():
-        raise UserError(f"Falta el proyecto de video. Corre primero: lyric-video video {project.root}")
+        raise UserError(f"Falta el proyecto de video. Corre primero: music-to-lyric-video video {project.root}")
     if HOST not in (folder / "index.html").read_text(encoding="utf-8"):
         raise UserError(f"El video no lleva la firma: a index.html le falta <audio id=\"song\">. "
-                        f"Restáuralo y corre: lyric-video video {project.root}")
+                        f"Restáuralo y corre: music-to-lyric-video video {project.root}")
     # Siempre con la letra y la firma actuales, aunque se hayan corregido después de crear el video.
     write_captions(project, vertical)
     write_signature(project, folder, (1080, 1920) if vertical else (1920, 1080), sign)
@@ -99,7 +99,7 @@ def export(project: Project, vertical: bool, sign: dict | None = None, run=subpr
     try:
         result = run([str(COMMAND), "hf", "render", "--output", str(raw)], cwd=folder)
         if result.returncode != 0 or not raw.exists():
-            raise UserError("HyperFrames no pudo exportar el video. Revisa con: lyric-video hf check")
+            raise UserError("HyperFrames no pudo exportar el video. Revisa con: music-to-lyric-video hf check")
         tags = [part for k, v in metadata(project, sign or load_signature()).items() if v for part in ("-metadata", f"{k}={v}")]
         subprocess.run(["ffmpeg", "-n", "-v", "error", "-i", str(raw), "-map", "0", "-c", "copy", *tags,
                         "-movflags", "+faststart", str(path)], check=True)

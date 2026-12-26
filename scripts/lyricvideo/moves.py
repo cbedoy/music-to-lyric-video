@@ -22,7 +22,7 @@ def apply_moves(doc: dict, moves: dict) -> None:
 
 def move_line(project: Project, line_id: str, start: float, end: float | None) -> dict:
     if not project.lyrics_json.exists():
-        raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
+        raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     doc = json.loads(project.lyrics_json.read_text(encoding="utf-8"))
     line = next((x for x in doc["lines"] if x["id"] == line_id), None)
     if not line:

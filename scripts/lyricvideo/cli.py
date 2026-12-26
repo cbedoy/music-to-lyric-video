@@ -1,4 +1,4 @@
-"""Comandos de lyric-video."""
+"""Comandos de music-to-lyric-video."""
 import argparse
 import json
 import os
@@ -29,7 +29,7 @@ def cmd_lyrics(args) -> None:
 
     if args.instrumental:
         mark_instrumental(project)
-        print("Video sin letra: listo para `lyric-video video`")
+        print("Video sin letra: listo para `music-to-lyric-video video`")
         return
     project.data.update({k: v for k, v in (("artist", args.artist), ("track", args.track)) if v})
 
@@ -54,7 +54,7 @@ def cmd_lyrics(args) -> None:
 
 def _load_doc(project: Project) -> dict:
     if not project.lyrics_json.exists():
-        raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
+        raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     return json.loads(project.lyrics_json.read_text(encoding="utf-8"))
 
 
@@ -215,7 +215,7 @@ def cmd_download_models(args) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="lyric-video")
+    parser = argparse.ArgumentParser(prog="music-to-lyric-video")
     commands = parser.add_subparsers(dest="command", required=True)
 
     p = commands.add_parser("ingest", help="prepara un MP3, WAV o link de YouTube")

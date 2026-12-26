@@ -232,7 +232,7 @@ def build_kinetic(doc: dict, style: dict, size: tuple[int, int]) -> str:
         exits.append([n, round(shot["exit"] - shot["leaving"], 3), 1 if n % 2 else -1, shot["leaving"]])
         for old, new in zip(shot["blocks"], shot["blocks"][1:]):
             dims.append([[f"#k-{w['id']}" for w in old], round(new[0]["start"] - EARLY, 3)])
-    return f"""<!-- Generado por `lyric-video captions`; los cambios de aspecto van en {STYLE_FILE} -->
+    return f"""<!-- Generado por `music-to-lyric-video captions`; los cambios de aspecto van en {STYLE_FILE} -->
 <template>
   <style>
     #root {{ position: absolute; inset: 0; overflow: hidden; }}

@@ -31,7 +31,7 @@ class Project:
         root = Path(root).expanduser()
         path = root / "project.json"
         if not path.is_file():
-            raise UserError(f"{root} no es una canción preparada. Corre primero: lyric-video ingest CANCION")
+            raise UserError(f"{root} no es una canción preparada. Corre primero: music-to-lyric-video ingest CANCION")
         return cls(root, json.loads(path.read_text(encoding="utf-8")))
 
     def save(self) -> None:

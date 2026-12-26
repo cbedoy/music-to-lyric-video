@@ -70,7 +70,7 @@ class Engine:
             import stable_whisper
 
             if not (models_dir() / f"{self.model}.pt").exists() and self.model not in ("turbo", "large"):
-                raise UserError(f"Falta el modelo {self.model}. Descárgalo con: lyric-video download-models {self.model}")
+                raise UserError(f"Falta el modelo {self.model}. Descárgalo con: music-to-lyric-video download-models {self.model}")
             # En CPU: los tiempos por palabra necesitan float64, que la GPU de Apple no tiene.
             self._whisper = stable_whisper.load_model(self.model, device="cpu", download_root=str(models_dir()))
         return self._whisper

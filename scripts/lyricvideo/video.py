@@ -10,7 +10,7 @@ from .captions import DEFAULT_STYLE, STYLE_FILE, video_folder, write_captions
 from .project import Project, UserError
 from .signature import write_signature
 
-COMMAND = Path(__file__).resolve().parents[1] / "lyric-video"
+COMMAND = Path(__file__).resolve().parents[1] / "music-to-lyric-video"
 
 INDEX = """<!doctype html>
 <html lang="{language}" data-resolution="{resolution}">
@@ -43,7 +43,7 @@ INDEX = """<!doctype html>
 def create_video(project: Project, vertical: bool, run=subprocess.run) -> Path:
     folder = video_folder(project, vertical)
     if not project.lyrics_json.exists():
-        raise UserError(f"Falta la letra con tiempos. Corre primero: lyric-video lyrics {project.root}")
+        raise UserError(f"Falta la letra con tiempos. Corre primero: music-to-lyric-video lyrics {project.root}")
     if not folder.exists():
         with tempfile.TemporaryDirectory(prefix=".video-", dir=project.root) as temp:
             resolution = "portrait" if vertical else "landscape"

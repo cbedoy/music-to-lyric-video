@@ -16,6 +16,6 @@ Estos pasos los hace la persona, porque son su cuenta y sus permisos. No le pida
 2. Configura la pantalla de consentimiento como «Externo» y agrega su propio correo como usuario de prueba.
 3. En Credenciales crea un ID de cliente de OAuth de tipo **App de escritorio** y descarga el JSON.
 4. Guarda ese archivo como `~/.config/lyric-video/google-client.json`.
-5. Corre `lyric-video youtube-login` y acepta el permiso en su navegador.
+5. Corre `music-to-lyric-video youtube-login` y acepta el permiso en su navegador.
 
 Si el permiso caduca, repite solo el paso 5. La miniatura propia exige un canal verificado por teléfono. La subida está probada contra un servidor que imita a YouTube, no contra YouTube: quita esta frase después de la primera subida real.
