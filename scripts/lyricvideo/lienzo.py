@@ -93,6 +93,7 @@ PROBE = r"""
 const fs = require("fs"), [page, a, z] = process.argv.slice(1), text = fs.readFileSync(page, "utf8");
 const fake = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {}, data: [] }), set: (o, k, v) => (o[k] = v, true) });
 const document = { getElementById: () => ({ getContext: () => fake }), createElement: () => ({ getContext: () => fake }) };
+for (const k of ["Path2D", "DOMMatrix", "ImageData", "OffscreenCanvas", "Image"]) globalThis[k] ||= class { constructor() { return new Proxy({}, { get: (o, q) => q in o ? o[q] : q === "getContext" ? () => fake : q === "data" ? [] : () => {}, set: (o, q, v) => (o[q] = v, true) }); } };
 const code = text.slice(text.indexOf("const AUDIO"), text.indexOf("/* reloj */"));
 const { escena, dibuja } = new Function("document", code + "; return { escena, dibuja: typeof dibuja === 'function' ? dibuja : null };")(document);
 // Un error al dibujar deja el video congelado sin avisar: se ensaya cada medio segundo.

@@ -15,12 +15,12 @@ def evenly(duration: float, count: int) -> list[float]:
     return [round(duration * (n + .5) / count, 2) for n in range(count)]
 
 
-def _tile(frames: list[Path], out: Path) -> Path:
-    rows = (len(frames) + 3) // 4
+def tile(frames: list[Path], out: Path, columns: int = 4, width: int = 480) -> Path:
+    rows = (len(frames) + columns - 1) // columns
     with tempfile.TemporaryDirectory() as temp:
         for n, frame in enumerate(frames):
             (Path(temp) / f"{n:03}.png").symlink_to(frame.resolve())
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{temp}/%03d.png", "-vf", f"scale=480:-2,tile=4x{rows}:padding=4", "-frames:v", "1", str(out)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{temp}/%03d.png", "-vf", f"scale={width}:-2,tile={columns}x{rows}:padding=4", "-frames:v", "1", "-q:v", "3", str(out)], check=True)
     return out
 
 
@@ -34,7 +34,7 @@ def sheet(shots: list[tuple[float, Path]], out: Path) -> Path:
             if not frame.exists():
                 raise UserError(f"No hay cuadro en el segundo {at} de {video}")
             frames.append(frame)
-        return _tile(frames, out)
+        return tile(frames, out)
 
 
 def facts(video: Path) -> dict:
@@ -54,8 +54,13 @@ def look(project: Project, times: list[float] | None, vertical: bool, final: boo
         if not made:
             raise UserError(f"No hay video exportado. Corre primero: music-to-lyric-video export {project.root}")
         return sheet([(t, made[-1]) for t in times], folder / "revision-final.jpg"), {"file": str(made[-1]), **facts(made[-1])}
+    return tile(snapshots(folder, times), folder / "revision.jpg"), {}
+
+
+def snapshots(folder: Path, times: list[float]) -> list[Path]:
+    """Cuadros de un proyecto HyperFrames sin exportarlo."""
     run = subprocess.run([str(COMMAND), "hf", "snapshot", "--at", ",".join(map(str, times))], cwd=folder, capture_output=True, text=True)
     taken = sorted((folder / ".hyperframes/artifacts/snapshots").glob("*/"), key=lambda p: p.stat().st_mtime)
     if run.returncode or not taken:
         raise UserError("No se pudieron sacar los cuadros: " + (run.stderr or run.stdout).strip()[-400:])
-    return _tile(sorted(taken[-1].glob("frame-*.png"))[:len(times)], folder / "revision.jpg"), {}
+    return sorted(taken[-1].glob("frame-*.png"))[:len(times)]

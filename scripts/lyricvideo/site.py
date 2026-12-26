@@ -11,10 +11,10 @@ from pathlib import Path
 from .project import Project, UserError
 from .reference import guess_song
 from .signature import SKILL
-from .styles import DEFAULT
+from .styles import chosen
 
 MAX = 5.0                   # segundos por fragmento
-NAMES = {"bedoy": "Bedoy", "cine-3d": "Cine 3D", "pintura": "Pintura", "grabado": "Grabado", "tipografia": "Tipografía"}
+NAMES = {"propio": "One-off art", "bedoy": "Bedoy", "cine-3d": "Cine 3D", "pintura": "Pintura", "grabado": "Grabado", "tipografia": "Tipografía"}
 MARKS = re.compile(r"(<!-- evidence:start -->).*?(<!-- evidence:end -->)", re.S)
 
 
@@ -109,7 +109,7 @@ def add(project: Project, start: float, length: float, alt: str, technique: str 
     build(root, write=False)                            # si falta una marca, falla antes de crear archivos
     entries, images = load(root), root / "site/images"
     guessed = guess_song(project.data["title"])
-    style = project.data.get("style") or DEFAULT
+    style = chosen(project)
     name = base = f"{project.data['slug']}-{round(start)}"
     n = 2
     while (images / f"{name}.webp").exists():

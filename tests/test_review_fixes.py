@@ -40,6 +40,7 @@ def renderer(seen):
 
 def test_export_uses_the_corrected_lyrics(project):  # noqa: F811
     run_lyrics(project, engine(), None, None)
+    project.data["style"] = "bedoy"
     approve(project)
     create_video(project, False, run=fake_init)
     project.lyrics_txt.write_text("hola mundo\nbello y claro\n")
@@ -94,6 +95,7 @@ def test_edited_text_needs_new_times_before_approval(project):  # noqa: F811
 def test_instrumental_song_gets_a_video_without_lyrics(project):  # noqa: F811
     with pytest.raises(UserError, match="--instrumental"):
         run_lyrics(project, engine(""), None, None)
+    project.data["style"] = "bedoy"
     mark_instrumental(project)
     require_approved(project)
     folder = create_video(project, False, run=fake_init)

@@ -12,4 +12,4 @@ Lee la letra aprobada completa y llena esta ficha en `interpretation.md`, dentro
 
 ## Las tres propuestas
 
-Tres videos distintos, no uno en tres colores: cada una cambia de mundo, de estilo (`references/styles.md`; una siempre en Bedoy) y de punto de vista. Revisa también los `interpretation.md` de las canciones anteriores para no repetir su mundo. De cada una, en tres o cuatro frases: qué se ve, cómo se mueve, qué vuelve más fuerte en cada coro y cómo termina. Recomienda una y di por qué.
+Tres videos distintos, no uno en tres colores. Cada una tiene un arte propio y otro punto de vista: cómo encontrarlo, dibujarlo y enseñarlo está en `references/unique-art.md`. Revisa también los `interpretation.md` de las canciones anteriores para no repetir su mundo. De cada una, en tres o cuatro frases: qué se ve, cómo se mueve, qué vuelve más fuerte en cada coro y cómo termina. Recomienda una y di por qué.

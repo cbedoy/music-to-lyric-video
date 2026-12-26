@@ -1,8 +1,10 @@
-# Estilos
+# Estilos hechos
+
+Lo normal es que cada canción tenga arte propio: `references/unique-art.md`. Estos cinco sirven cuando la persona los pide o cuando uno es justo lo que la canción necesita.
 
 | Estilo | Cómo se ve | Va con | Escenas que trae |
 |---|---|---|---|
-| `bedoy` (default) | siluetas planas, figuras de luz, un hilo que une, letra gruesa que gira | historias con personajes | se dibuja por canción: `references/art.md` |
+| `bedoy` | siluetas planas, figuras de luz, un hilo que une, letra gruesa que gira | historias con personajes | se dibuja por canción: `references/art.md` |
 | `cine-3d` | lugares de noche con luz real, sin personajes; la letra es luz, vaho o neón | nocturnas, de ausencia | `cuarto`, `vidrio`, `ciudad`; en carretera: `camino`, `coche`, `asiento`, `banca`, `espejo` |
 | `pintura` | óleo de pinceladas gruesas; la letra va pintada | nostálgicas, íntimas, de paisaje | `habitacion`, `lago`, `tormenta` |
 | `grabado` | tinta, papel rasgado y dos colores; palabras recortadas; se mueve a saltos | rock, punk, rabia, ironía | 13 láminas, abajo |
@@ -14,7 +16,7 @@ Todos se hacen con código en la computadora de la persona: no gastan créditos.
 
 `lv style PROYECTO` los muestra y `lv style PROYECTO pintura` elige uno, antes de `lv video`. Para verlos con la canción misma:
 
-`lv sample PROYECTO --start 43 --length 20 --style cine-3d,pintura` exporta cada fragmento en `muestras/<estilo>.mp4` y una hoja `muestras/comparacion.jpg` con un renglón por estilo. Sin `--style` hace los cuatro que no se dibujan a mano. `bedoy` solo tiene muestra si ese video ya se exportó. Elige un tramo que incluya la frase más fuerte. Con `--vertical` salen en 1080×1920, como `muestras/<estilo>-vertical.mp4`. Córrelo como tarea de fondo: tarda alrededor de un minuto por cada 20 s y estilo.
+`lv sample PROYECTO --start 43 --length 20 --style cine-3d,pintura` exporta cada fragmento en `muestras/<estilo>.mp4` y una hoja `muestras/comparacion.jpg` con un renglón por estilo. Sin `--style` hace los cuatro que no se dibujan a mano, y también el arte propio si ya se eligió. `bedoy` solo tiene muestra si ese video ya se exportó. Elige un tramo que incluya la frase más fuerte. Con `--vertical` salen en 1080×1920, como `muestras/<estilo>-vertical.mp4`. Córrelo como tarea de fondo: tarda alrededor de un minuto por cada 20 s y estilo.
 
 ## Hacer el video en un estilo con letra propia
 

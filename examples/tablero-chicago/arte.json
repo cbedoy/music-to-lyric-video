@@ -1,0 +1,3 @@
+{ "idea": "Quien se queda mira un tablero que anuncia la salida de la otra persona; el tablero también dibuja lo que siente",
+  "material": "tablero de estación con paletas mecánicas", "composicion": "retícula de paletas que ocupa todo; renglones a la izquierda, como salidas", "letra": "cada carácter gira hasta caer en su paleta",
+  "paleta": ["#17181a", "#f4c531", "#d8372c", "#3f86c9"], "luz": "pareja de vestíbulo", "camara": "inmóvil, frente al tablero", "movimiento": "oleadas de paletas que giran", "fuentes": [["Oswald", 700]] }

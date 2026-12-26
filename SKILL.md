@@ -5,7 +5,7 @@ description: Use when the user wants a lyric video, karaoke video or video con l
 
 # music-to-lyric-video
 
-Convierte una canción en un video con letra cinética: cada palabra entra cuando se canta, sobre arte que nace de lo que la canción significa. Hay cinco estilos; el de la casa es Bedoy. La letra correcta va antes que el arte: un error de letra arruina el video y obliga a exportar otra vez.
+Convierte una canción en un video con letra cinética: cada palabra entra cuando se canta, sobre arte que nace de lo que la canción significa. Cada canción recibe un arte propio; hay además cinco estilos hechos, por si uno le queda o la persona lo pide. La letra correcta va antes que el arte: un error de letra arruina el video y obliga a exportar otra vez.
 
 Abajo, `lv` es esta función; defínela en cada comando de terminal, con la carpeta de esta skill: `lv() { bash "${CLAUDE_SKILL_DIR}/scripts/music-to-lyric-video" "$@"; }`. Cada canción vive en `~/ai/music-to-video/<nombre>/`, fuera de este repositorio.
 
@@ -22,15 +22,15 @@ Solo la canción: MP3, WAV o link de YouTube. La letra es opcional. Si falta la 
 | 3 | Buscar dudas | `lv check PROYECTO` |
 | 4 | **PARADA 1: letra** | `lv approve PROYECTO` cuando la persona la dé por buena |
 | 5 | Interpretar | `references/interpretation.md` |
-| 6 | **PARADA 2: estilo e idea** | pregunta el estilo y propón tres ideas; luego `lv style PROYECTO ESTILO` |
+| 6 | **PARADA 2: arte** | tres propuestas con su imagen, `lv sketch` (`references/unique-art.md`); luego `lv style PROYECTO propio --sketch NOMBRE` |
 | 7 | Crear el video, con la firma | `lv video PROYECTO` (`--vertical` para 1080×1920, en cualquier estilo: `references/styles.md`) |
-| 8 | Hacer el arte | Bedoy: `references/art.md` y su ejemplo en `examples/`. Los demás: `references/styles.md`. Luego `lv art PROYECTO` |
+| 8 | Hacer el arte | Propio: `references/unique-art.md`. Bedoy: `references/art.md` y su ejemplo en `examples/`. Los demás: `references/styles.md`. Luego `lv art PROYECTO` |
 | 9 | Revisar y corregir, las vueltas que hagan falta | `lv look PROYECTO --at 3,12.5,40` y, dentro de `video/`, `lv hf check --json` |
 | 10 | Exportar con los datos del autor | `lv export PROYECTO`, como tarea de fondo |
 | 11 | Revisar el MP4, abrirlo y entregarlo con su descripción | `lv look PROYECTO --final`; `descripcion.md` y `lv youtube PROYECTO` (no sube nada) |
 | 12 | Subir a YouTube, solo si lo pide | `references/youtube.md` |
 
-Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpretation.md` y `video/arte/`.
+Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpretation.md`, `bocetos/` y `video/arte/`. Si ya tiene video, conserva su estilo.
 
 ### Letra (pasos 2 a 4)
 
@@ -47,13 +47,14 @@ Un proyecto que ya existe se retoma donde quedó: mira `project.json`, `interpre
 
 Junta la 1 y la 2 en un solo mensaje cuando la letra tenga pocas dudas, y termina con una sola pregunta. Si la persona responde la idea y no objeta la letra, está aprobada. Si aclara de qué habla la canción, corrige `interpretation.md` antes de dibujar: su lectura manda sobre la tuya.
 
-### Estilo
+### Arte
 
-Siempre pregunta el estilo; nunca lo elijas en silencio. Presenta los cinco de `references/styles.md` en una línea cada uno, con **Bedoy primero y marcado como default**, y di cuál le queda mejor a esta canción y por qué. De las tres ideas, una va en Bedoy y las otras dos en estilos distintos.
+Cada canción diseña su propio arte. La persona elige viendo imágenes, no nombres de estilos: enséñale `bocetos/comparacion.jpg` con la idea de cada propuesta y cuál recomiendas.
 
-- Si duda, ofrece verlos con su canción: `lv sample PROYECTO --start S --length 20`, sin créditos.
-- Si ya lo dijo («hazlo en pintura»), no lo preguntes: las tres ideas van en ese estilo.
-- Si no quiere elegir, o pidió no detenerse, usa Bedoy y dilo en la entrega.
+- Si pide un estilo hecho («hazlo en pintura»), úsalo: `lv style PROYECTO pintura` y tres ideas en ese estilo, según `references/styles.md`.
+- Si pregunta qué estilos hay, `lv style PROYECTO` los lista y `lv sample PROYECTO --start S --length 20` los exporta con su canción.
+- Propón tú un estilo hecho solo en el caso que describe el final de `references/unique-art.md`.
+- Si pidió no detenerse, haz solo la propuesta que recomendarías, revisa su imagen y sigue. Dilo en la entrega.
 
 ### Entrega
 
@@ -69,7 +70,7 @@ Todo se hace con código, sin costo. Imágenes con IA (Higgsfield) solo si las p
 
 ## Letra en pantalla
 
-Esto es para Bedoy. Los otros estilos dibujan su propia letra dentro del arte (`mode` queda en `art`) y se ajustan en `mundo.js`.
+Esto es para Bedoy. El arte propio y los otros estilos dibujan su propia letra dentro del arte (`mode` queda en `art`) y se ajustan en `mundo.js`.
 
 `video/captions.style.json`; después de editarlo, `lv captions PROYECTO`.
 

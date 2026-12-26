@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-style="grabado">
+<html lang="en" data-style="propio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,13 +7,14 @@
   <meta name="description" content="A Claude Code skill that turns a song into a lyric video. The art is drawn with code.">
   <meta property="og:title" content="music-to-lyric-video">
   <meta property="og:description" content="Turn a song into a lyric video, with art drawn in code.">
-  <meta property="og:image" content="https://music-to-lyric-video.vercel.app/images/style-grabado.jpg">
+  <meta property="og:image" content="https://music-to-lyric-video.vercel.app/images/style-propio.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌮</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@400;600&family=Tilt+Neon&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@400;600&family=Oswald:wght@700&family=Tilt+Neon&display=swap">
   <style>
     :root { --bg: #e8e0cb; --ink: #17130f; --hit: #c9261b; --on-hit: #fff6e4; --panel: #f5efdf; --line: #17130f; --type: 'Abril Fatface', serif; --caps: none; --lead: 1.02; }
+    [data-style=propio] { --bg: #111213; --ink: #ece7d9; --hit: #f4c531; --on-hit: #111213; --panel: #222427; --line: #44474b; --type: 'Oswald', sans-serif; --caps: uppercase; --lead: 1.06; }
     [data-style=bedoy] { --bg: #211040; --ink: #fff3df; --hit: #ff5c74; --on-hit: #1a0c33; --panel: #30195a; --line: #5d3d95; --type: 'Archivo Black', sans-serif; --caps: uppercase; --lead: .95; }
     [data-style=cine-3d] { --bg: #080a12; --ink: #ffd9e4; --hit: #8fe9ff; --on-hit: #080a12; --panel: #121624; --line: #323a55; --type: 'Tilt Neon', sans-serif; --caps: none; --lead: 1.05; }
     [data-style=pintura] { --bg: #14315f; --ink: #f6e7c1; --hit: #f3ad35; --on-hit: #14233f; --panel: #1d427b; --line: #4c78b5; --type: 'Abril Fatface', serif; --caps: none; --lead: 1.02; }
@@ -32,7 +33,7 @@
 
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem; padding: 1.3rem 0; }
     .top b { font-weight: 600; }
-    .top nav { display: flex; gap: 1.4rem; }
+    .top nav { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
 
     .hero { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1rem, 4vw, 3rem) 0 2.2rem; }
     h1 { font-size: clamp(2.9rem, 6.6vw, 5.7rem); min-height: 4.1em; }
@@ -46,18 +47,22 @@
     [data-style=grabado] h1 span { background: var(--panel); padding: .02em .16em .08em; margin: 0 .06em .1em 0; rotate: calc((var(--n) - 3) * .8deg); clip-path: polygon(0 5%, 22% 0, 49% 4%, 77% 1%, 100% 6%, 98% 49%, 100% 95%, 71% 100%, 40% 96%, 13% 100%, 1% 94%, 2% 50%); animation: scrap .3s calc(var(--n) * .19s + .15s) steps(3) both; }
     [data-style=grabado] h1 span:nth-child(3n+2) { background: var(--ink); color: var(--panel); font-family: 'Anton', sans-serif; }
     [data-style=grabado] h1 .hit { background: var(--hit); color: var(--on-hit); }
+    [data-style=propio] :is(h1, h2) { font-weight: 700; }
+    [data-style=propio] h1 { font-size: clamp(2.7rem, 5.6vw, 4.9rem); }
+    [data-style=propio] h1 span { padding: 0 .16em .04em; margin: 0 .06em .1em 0; border-radius: .06em; background: linear-gradient(#2c2f33 49%, #000 49% 51%, #1d1f22 51%); animation: flap .36s calc(var(--n) * .19s + .15s) steps(5) both; }
     [data-style=cine-3d] h1 span { text-shadow: 0 0 .06em #ff5c96, 0 0 .28em #ff3d82; animation: tube .6s calc(var(--n) * .19s + .15s) both; }
     [data-style=cine-3d] h1 .hit { text-shadow: 0 0 .06em #45d4ff, 0 0 .3em #20a8ff; }
     [data-style=pintura] h1 span { animation: brush .55s calc(var(--n) * .19s + .15s) ease-out both; }
     [data-style=tipografia] h1 span { transform-origin: 0 100%; animation: slam .28s calc(var(--n) * .19s + .15s) cubic-bezier(.1, .9, .2, 1) both; }
     [data-style=bedoy] h1 { font-size: clamp(2.3rem, 4.5vw, 3.9rem); min-height: 5.9em; }
+    @keyframes flap { from { opacity: 0; transform: perspective(5em) rotateX(-90deg); } }
     @keyframes spin { from { opacity: 0; transform: rotate(-50deg) scale(.3); } }
     @keyframes scrap { from { opacity: 0; transform: translateY(-.7em) rotate(14deg); } }
     @keyframes tube { 0%, 24%, 52% { opacity: 0; } 14%, 38% { opacity: .9; } }
     @keyframes brush { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -10% -10% 0); } }
     @keyframes slam { from { opacity: 0; transform: scaleY(3); } }
 
-    .styles { border-block: 2px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); }
+    .styles { border-block: 2px solid var(--line); display: grid; grid-template-columns: repeat(6, 1fr); }
     .styles button { font: inherit; color: inherit; background: none; border: 0; border-left: 2px solid var(--line); padding: .9rem 1rem 1rem; text-align: left; cursor: pointer; }
     .styles button:first-child { border-left: 0; }
     .styles b { display: block; font-weight: 400; font-size: 1.6rem; line-height: 1.25; }
@@ -80,6 +85,9 @@
     .piece em { display: block; font-style: normal; font-size: .95rem; }
     .credit { grid-column: 1 / -1; font-size: .95rem; }
 
+    .sheet { margin: 0 0 2.4rem; }
+    .sheet img { display: block; width: 100%; height: auto; }
+    .sheet figcaption { margin-top: .6rem; max-width: 75ch; font-size: .95rem; }
     .steps { list-style: none; counter-reset: s; margin: 2.2rem 0 0; padding: 0; }
     .steps li { counter-increment: s; display: grid; grid-template-columns: 4.5rem minmax(0, 15rem) 1fr; gap: 0 1.5rem; align-items: baseline; padding: 1.1rem 0; border-top: 2px solid var(--line); }
     .steps li::before { content: counter(s); font: 400 2.6rem/1 var(--type); color: var(--hit); }
@@ -98,6 +106,7 @@
 
     /* Things land when you reach them, the way words do in the videos. Script adds .wait; without it all is visible. */
     :root { --land: scrap .32s steps(3); }
+    [data-style=propio] { --land: flap .36s steps(5); }
     [data-style=bedoy] { --land: spin .5s cubic-bezier(.2, 1.3, .4, 1); }
     [data-style=cine-3d] { --land: tube .6s linear; }
     [data-style=pintura] { --land: brush .55s ease-out; }
@@ -138,7 +147,7 @@
       [data-style=bedoy] h1 { min-height: 4em; font-size: clamp(2.2rem, 10vw, 4rem); }
       .styles { grid-template-columns: 1fr 1fr; }
       .styles button { border: 0; border-bottom: 1px solid var(--line); }
-      .styles button:last-child { grid-column: 1 / -1; border-bottom: 0; }
+      .styles button:nth-last-child(-n+2) { border-bottom: 0; }
       .wall { display: block; }
       .piece { margin-bottom: 2rem; }
       .steps li { grid-template-columns: 3rem 1fr; }
@@ -150,30 +159,40 @@
 <body>
   <header class="wrap top">
     <b>music-to-lyric-video</b>
-    <nav aria-label="Page"><a href="#videos">Videos</a><a href="#story">Story</a><a href="#install">Use it</a><a href="#author">Contact</a><a href="https://github.com/cbedoy/music-to-lyric-video">Code</a></nav>
+    <nav aria-label="Page"><a href="#looks">Looks</a><a href="#videos">Videos</a><a href="#story">Story</a><a href="#install">Use it</a><a href="#author">Contact</a><a href="https://github.com/cbedoy/music-to-lyric-video">Code</a></nav>
   </header>
 
   <main>
     <div class="wrap hero">
       <div>
         <h1 id="title" aria-label="Every word lands when it's sung."></h1>
-        <p>A Claude Code skill that turns a song into a lyric video. It times each word to the voice, and draws the art with code.</p>
+        <p>A Claude Code skill that turns a song into a lyric video. It times each word to the voice, and designs a new look for every song, drawn with code.</p>
       </div>
       <figure class="screen">
-        <img id="clip" src="images/style-grabado.webp" alt="An engraved pair of eyes shooting red lightning while torn-paper words land" width="600" height="338">
-        <figcaption>One line of “Chicago” by Morfema, without sound. Pick a style to see it drawn again.</figcaption>
+        <img id="clip" src="images/style-propio.webp" alt="Red lips on a station split-flap board while the words flip into place" width="600" height="338">
+        <figcaption>One line of “Chicago” by Morfema, without sound. Its own look comes first; pick a ready-made style to see it drawn again.</figcaption>
       </figure>
     </div>
 
     <div class="wrap">
       <div class="styles" role="group" aria-label="Choose a style">
+        <button type="button" data-to="propio" data-clip="images/style-propio.webp" data-alt="Red lips on a station split-flap board while the words flip into place" aria-pressed="true"><b style="font-family:'Oswald';font-weight:700">Its own</b><small>Designed for this song only</small></button>
         <button type="button" data-to="bedoy" data-clip="images/style-bedoy.webp" data-alt="A figure standing on a floating bed, struck by light from a green ghost" aria-pressed="false"><b style="font-family:'Archivo Black'">Bedoy</b><small>Flat figures and spinning letters</small></button>
         <button type="button" data-to="cine-3d" data-clip="images/style-cine-3d.webp" data-alt="A neon sign over a rainy city at night" aria-pressed="false"><b style="font-family:'Tilt Neon'">Cine 3D</b><small>Night places, words made of light</small></button>
         <button type="button" data-to="pintura" data-clip="images/style-pintura.webp" data-alt="Two painted eyes swirling in thick brushstrokes" aria-pressed="false"><b style="font-family:'Abril Fatface'">Pintura</b><small>Oil brushstrokes, painted words</small></button>
-        <button type="button" data-to="grabado" data-clip="images/style-grabado.webp" data-alt="An engraved pair of eyes shooting red lightning while torn-paper words land" aria-pressed="true"><b style="font-family:'Abril Fatface'">Grabado</b><small>Ink, torn paper, cut-out words</small></button>
+        <button type="button" data-to="grabado" data-clip="images/style-grabado.webp" data-alt="An engraved pair of eyes shooting red lightning while torn-paper words land" aria-pressed="false"><b style="font-family:'Abril Fatface'">Grabado</b><small>Ink, torn paper, cut-out words</small></button>
         <button type="button" data-to="tipografia" data-clip="images/style-tipografia.webp" data-alt="Huge white and red words split by a bolt" aria-pressed="false"><b style="font-family:'Anton'">Tipografía</b><small>Nothing but words</small></button>
       </div>
     </div>
+
+    <section class="wrap" id="looks">
+      <h2>A new look for every song</h2>
+      <p class="intro">Claude reads what the song means and looks for a thing that behaves the same way. That thing becomes the picture and the letters. The skill compares it with your earlier videos and refuses a repeat.</p>
+      <figure class="sheet"><img src="images/unique-art/chicago-proposals.jpg" alt="Two rows of frames for one song: an X-ray with a city inside the lungs, and a split-flap board that draws smoke, lips and a train" width="1920" height="716" loading="lazy">
+        <figcaption>One song, two proposals: “Chicago” by Morfema as an X-ray and as a station board. You choose from still images, before anything is animated.</figcaption></figure>
+      <figure class="sheet"><img src="images/unique-art/sheet.jpg" alt="Fifteen frames in five rows: black magnetic liquid, knitted wool, a nautical chart, a crowd in concrete, and a toy monster in its package" width="1956" height="1860" loading="lazy">
+        <figcaption>The study behind it, as still images. Top to bottom: “Vicio” by Camilo Séptimo, “Nostalgia” by Technicolor Fabrics, “Náufrago” by Siddhartha, “Animals” by Architects and “Popular Monster” by Falling In Reverse. Fan-made, not official, with no endorsement by the artists. <a href="https://github.com/cbedoy/music-to-lyric-video/blob/main/docs/unique-art.md">Read the study</a>.</figcaption></figure>
+    </section>
 
     <section class="wrap" id="videos">
       <h2>Made with it</h2>
@@ -215,7 +234,7 @@
 
     <section class="wrap" id="portrait">
       <h2>Portrait too</h2>
-      <p class="intro">Every style also works in 1080×1920, for Shorts, Reels and TikTok. The picture is composed again, not cropped, and nothing important sits under the app buttons.</p>
+      <p class="intro">Every look also works in 1080×1920, for Shorts, Reels and TikTok. The picture is composed again, not cropped, and nothing important sits under the app buttons.</p>
       <img src="images/portrait.webp" alt="Four portrait frames of “Chicago”: engraved eyes with lightning, a neon sign over a city, a painted lake, and huge white and red words" width="1440" height="640" loading="lazy" style="display:block;width:100%;height:auto">
     </section>
 
@@ -224,7 +243,7 @@
       <ol class="steps">
         <li><b>Give it a song</b><span>An MP3, a WAV or a YouTube link. Lyrics are optional.</span></li>
         <li><b>Check the lyrics</b><span>It isolates the voice, detects the words and compares them with the published ones. Nothing is drawn until you approve the text.</span></li>
-        <li><b>Pick an idea</b><span>It reads what the song means and proposes three different videos. You choose, or tell it what the song is really about.</span></li>
+        <li><b>Pick a look</b><span>It reads what the song means and shows you three looks made for it, as still images. You choose, or tell it what the song is really about.</span></li>
         <li><b>Watch it get drawn</b><span>Claude writes the scenes as code and checks the frames. You can ask for changes.</span></li>
         <li><b>Take the file</b><span>An MP4 with your signature, plus the title, description, subtitles and thumbnail for YouTube.</span></li>
       </ol>
@@ -337,7 +356,7 @@ npx hyperframes skills update</code></pre>
         }
       }, { passive: true });
     }
-    if (still.matches) clip.src = source("images/style-grabado.webp");
+    if (still.matches) clip.src = source("images/style-propio.webp");
     say();
   </script>
 </body>

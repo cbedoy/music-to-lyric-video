@@ -1,19 +1,46 @@
-# Unique art: a study
+# Unique art
 
-**Status:** a study made of still images. The skill still offers its five styles; designing a new look for each song is not its default yet.
+Every song gets a look of its own. This page explains how, and the study that led to it.
 
-## The question
+## How it works now
 
-After several videos, they began to look alike, even when the songs had nothing in common. Could each song bring its own art instead of picking a style from a list?
+1. Claude reads the approved lyrics and asks what happens to the person singing, and what thing in the world does the same. That thing becomes the material.
+2. It writes three proposals. Each one describes its material, layout, lettering, palette, light, camera and movement.
+3. The skill compares each one with your other songs, with the other proposals and with the examples on this page. It refuses a look with the same material, or with three traits in common.
+4. You see still images of the three, side by side, and choose.
+5. The video starts from the code that drew those images.
 
-## Why the videos looked alike
+The five ready-made styles are still there if you ask for one, or when one is exactly what the song needs.
+
+## The first song through the new process
+
+"Chicago" by Morfema: someone stays behind while the other person leaves for another city. Two proposals, drawn with the skill's own commands:
+
+![An X-ray with a city growing inside the lungs, above a station split-flap board showing smoke, lips and a train](../site/images/unique-art/chicago-proposals.jpg)
+
+- **X-ray.** The smoke they breathed in has the shape of a city. The words are lead markers on the film. [Code](../examples/radiografia-chicago/)
+- **Station board.** The board announces the other person's departure, and also draws what the one waiting feels. Each letter flips into place when it is sung. [Code](../examples/tablero-chicago/)
+
+The board was exported as a 12-second sample, with sound and timed words:
+
+![Red lips on the split-flap board while the words flip into place](../site/images/style-propio.webp)
+
+The same code draws the portrait version:
+
+![Three portrait frames of the station board](../site/images/unique-art/chicago-portrait.jpg)
+
+## The study: could each song bring its own art?
+
+After several videos, they began to look alike, even when the songs had nothing in common.
+
+### Why the videos looked alike
 
 - The three ideas offered for each song had to come from the same five styles.
 - Four of those styles bring an engine with a fixed set of scenes and one way of lettering.
 - Most frames shared one layout: a block of big words and one picture behind it.
 - The skill avoided repeating a *world*, but never compared material, layout, palette, light or lettering with earlier videos.
 
-## The test
+### The test
 
 Five songs, five looks written from scratch, three frames each. None uses the existing styles. Each look starts from an idea about the song, and that idea decides the material and what the letters are made of.
 
@@ -27,56 +54,49 @@ Five songs, five looks written from scratch, three frames each. None uses the ex
 | **Animals** · Architects | A crowd walking in circles toward a hole | Concrete and long shadows | They are buildings with people around them | Bone and cold gray; an aerial shot |
 | **Popular Monster** · Falling In Reverse | Being sold as the monster others describe | A toy in its package | They are the logo, or written on fogged plastic from inside | Orange, violet, teal; a store shelf |
 
-### Vicio
+#### Vicio
 
 | | | |
 |---|---|---|
 | ![Black spikes rising toward a green ball](../site/images/unique-art/vicio-1.jpg) | ![A spiked black flower closing around the ball](../site/images/unique-art/vicio-2.jpg) | ![The word VICIO made of black spikes](../site/images/unique-art/vicio-3.jpg) |
 
-### Nostalgia
+#### Nostalgia
 
 | | | |
 |---|---|---|
 | ![Two knitted people having coffee](../site/images/unique-art/nostalgia-1.jpg) | ![The second person has unraveled into loose yarn](../site/images/unique-art/nostalgia-2.jpg) | ![The knitted word NOSTALGIA coming undone](../site/images/unique-art/nostalgia-3.jpg) |
 
-### Náufrago
+#### Náufrago
 
 | | | |
 |---|---|---|
 | ![A chart of an island shaped like a floating person](../site/images/unique-art/naufrago-1.jpg) | ![A lighthouse in the chest of the island](../site/images/unique-art/naufrago-2.jpg) | ![The island pulled into a whirlpool](../site/images/unique-art/naufrago-3.jpg) |
 
-### Animals
+#### Animals
 
 | | | |
 |---|---|---|
 | ![A crowd inside a concrete spiral seen from above](../site/images/unique-art/animals-1.jpg) | ![The spiral in the haze, near ground level](../site/images/unique-art/animals-2.jpg) | ![The word ANIMALS as concrete buildings](../site/images/unique-art/animals-3.jpg) |
 
-### Popular Monster
+#### Popular Monster
 
 | | | |
 |---|---|---|
 | ![A toy monster in its package](../site/images/unique-art/monster-1.jpg) | ![A shelf full of monsters with one broken, empty package](../site/images/unique-art/monster-2.jpg) | ![The monster behind the plastic, with MONSTER written backwards in the fog](../site/images/unique-art/monster-3.jpg) |
 
-## What we learned
+### What we learned
 
 - Choosing the material from the song's idea changes more than changing colors or fonts.
 - Lettering made of the same material as the picture is what most separates one video from another.
 - Every look had to be corrected after seeing it. A look needs still frames, and approval, before anyone animates it.
 
-## What the study does not show
+### What is still untested
 
-These are frames, not videos. Motion, sung words arriving on time, long lyrics, portrait and export time are untested. The three 3D looks (liquid, concrete and toy) are likely to be the slowest to export.
-
-## A possible next step
-
-1. Design one or more looks for each song by default, starting from its meaning.
-2. Keep a record of each video's material, layout, palette, light, camera and lettering, and reject a look that repeats too many of them.
-3. Show still frames before animating.
-4. Reuse an existing style only when it truly fits the song, or when the person asks for it.
+The five looks of the study are frames, not videos. No full song has been exported with its own art yet: the longest test is the 12-second sample above. The three 3D looks (liquid, concrete and toy) are likely to be the slowest to export.
 
 ## The code
 
-Each look is one page in [`examples/arte-propio/`](../examples/arte-propio/). To take a frame (0, 1 or 2) with Google Chrome:
+Each look of the study is one page in [`examples/arte-propio/`](../examples/arte-propio/). To take a frame (0, 1 or 2) with Google Chrome:
 
 ```bash
 bash examples/arte-propio/foto.sh naufrago 0 naufrago.png
